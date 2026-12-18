@@ -48,7 +48,10 @@ return [
   ]],
 
   'links' => ['label' => 'Client Login and social media links', 'fields' => [
-    'login_url' => ['Client Login address (Wylth platform). Leave blank to show "coming soon".', 'url', ''],
+    'login_url' => ['Client Login address (Wylth platform). It opens in the same tab. Leave blank to show "coming soon".', 'url', 'https://secgrow.wylth.com/Home/Login'],
+    'onboarding_url' => ['Online onboarding address (Wylth sign-up). It opens in the same tab. Leave blank to hide the onboarding buttons.', 'url', 'https://secgrow.wylth.com/NewOnBoarding/SignUp'],
+    'onboarding_label' => ['Words on the onboarding button', 'text', 'Onboard with us'],
+    'onboarding_text' => ['Line shown with the onboarding button', 'textarea', 'New to SECGROW® Wealth? You can complete your onboarding online. It opens our secure client platform.'],
     'legacy_url' => ['SECGROW® Legacy website', 'url', 'https://legacy.secgrow.com'],
     'legacy_live' => ['SECGROW® Legacy website is live (shows links to it)', 'checkbox', '0'],
     'social_linkedin' => ['LinkedIn page address (blank hides the icon)', 'url', ''],

@@ -510,3 +510,11 @@ main .section h1::after{content:"";display:block;width:150px;height:14px;margin-
 .griev-form .hint{display:block;font-weight:400;font-size:.82rem;color:var(--muted);margin-top:6px}
 .griev-ref{background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.9rem}
 .griev-ref strong{display:block;font:600 1.5rem var(--sans);color:var(--teal);letter-spacing:.04em;margin-top:2px;overflow-wrap:anywhere}
+
+/* Onboarding button and card */
+.onboard-card{margin-bottom:28px;border-top:3px solid var(--btn-gold);background:var(--cream)}
+.onboard-card h2{margin-top:0}
+.onboard-card .btn{margin-top:4px}
+/* On wide screens the header has room for two buttons only; the onboarding button is in the page itself and in the phone and tablet menu */
+@media (min-width:1061px){.site-header .btn-onboard{display:none}}
+.prose h3{margin-top:1.4em}

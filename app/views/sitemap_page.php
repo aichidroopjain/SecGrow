@@ -18,7 +18,8 @@ $policies = rows('SELECT title, slug FROM pages WHERE visible = 1 ORDER BY sort,
       <li><a href="/connect"><?= e(c('nav.connect')) ?></a></li>
       <li><a href="/faqs">FAQs</a></li>
       <li><a href="/investor-resources">Investor Resources</a></li>
-      <li><a href="<?= e(login_url()) ?>"<?= ext_attrs(login_url()) ?>>Client Login</a></li>
+      <li><a href="<?= e(login_url()) ?>" rel="noopener">Client Login</a></li>
+      <?php if (onboarding_url() !== ''): ?><li><a href="<?= e(onboarding_url()) ?>" rel="noopener"><?= e(s('onboarding_label')) ?></a></li><?php endif ?>
     </ul></div>
     <div><h2><?= e(c('nav.articles')) ?></h2><ul>
       <li><a href="/secgrownomics">All articles</a>

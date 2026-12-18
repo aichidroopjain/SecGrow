@@ -6,7 +6,7 @@ define('DATA_DIR', ROOT . '/data');
 define('SOP_PAGE_BODY', '<p>{distributor_disclosure} The steps on this page are part of our distribution service. They are not a separate, paid advisory or planning service.</p>
 <p>Each section below sets out why the step exists, who is responsible, the steps we follow, our timelines, the records we keep and what we do not do. Questions about this procedure: <a href="mailto:{email}">{email}</a> · {phone}. Complaints: see <a href="/grievance-redressal">Grievance Redressal</a>.</p>');
 define('ON_VERCEL', getenv('VERCEL') !== false && getenv('VERCEL') !== '');
-define('SCHEMA_VERSION', '11');
+define('SCHEMA_VERSION', '12');
 
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
@@ -101,6 +101,15 @@ function migrate(PDO $pdo): void
     // version 4: sign-in sessions and uploaded files are kept in the database, so the site runs on hosts without a writable disk (Vercel)
     $pdo->exec('CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, data TEXT, at INTEGER)');
     $pdo->exec('CREATE TABLE IF NOT EXISTS files (path TEXT PRIMARY KEY, mime TEXT, data TEXT, size INTEGER, created TEXT)');
+    // version 12: scheme information and risk text on the Disclaimer, document links on Regulatory Disclosures, Client Login address
+    $add = require __DIR__ . '/seed_disclosures.php';
+    foreach (['disclaimer' => 'scheme-information-and-risk', 'regulatory-disclosures' => 'documents-and-links'] as $slug => $mark) {
+        $st = $pdo->prepare('SELECT id, body FROM pages WHERE slug = ?');
+        $st->execute([$slug]);
+        $pg = $st->fetch();
+        if ($pg && !str_contains((string)$pg['body'], 'id="' . $mark . '"')) $pdo->prepare('UPDATE pages SET body = ? WHERE id = ?')->execute([$pg['body'] . "\n" . $add[$slug], $pg['id']]);
+    }
+    $pdo->exec("DELETE FROM kv WHERE k = 'set:login_url' AND (v IS NULL OR v = '')");
     // version 11: online grievance form, with a register and a history for each grievance
     $pdo->exec(ddl("CREATE TABLE IF NOT EXISTS grievances (id INTEGER PRIMARY KEY, ref TEXT, created TEXT, updated TEXT, name TEXT, email TEXT, phone TEXT, folio TEXT DEFAULT '', category TEXT, details TEXT, status TEXT DEFAULT 'Received', due TEXT, closed_at TEXT DEFAULT '', ip TEXT)"));
     $pdo->exec(ddl('CREATE TABLE IF NOT EXISTS grievance_notes (id INTEGER PRIMARY KEY, grievance_id INTEGER, at TEXT, by_name TEXT, status TEXT, note TEXT, emailed INTEGER DEFAULT 0)'));
@@ -311,6 +320,8 @@ function ext_attrs(string $url): string
     return preg_match('#^https?://#', $url) ? ' target="_blank" rel="noopener"' : '';
 }
 function login_url(): string { return s('login_url') !== '' ? s('login_url') : '/client-login'; }
+/** Online onboarding (new client sign-up) on the client platform; empty when not set */
+function onboarding_url(): string { return str_starts_with(s('onboarding_url'), 'https://') ? s('onboarding_url') : ''; }
 function socials(): array
 {
     $out = [];

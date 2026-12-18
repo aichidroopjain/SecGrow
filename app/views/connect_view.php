@@ -51,6 +51,7 @@
       <?php endif ?>
     </div>
     <div>
+      <?php if (onboarding_url() !== ''): ?><div class="card onboard-card"><h2 class="h3"><?= e(s('onboarding_label')) ?></h2><p><?= e(s('onboarding_text')) ?></p><a class="btn btn-gold" href="<?= e(onboarding_url()) ?>" rel="noopener"><?= e(s('onboarding_label')) ?> →</a></div><?php endif ?>
       <h2 class="h3"><?= e(c('connect.direct')) ?></h2>
       <p><strong>Email</strong><br><a href="mailto:<?= e(s('email')) ?>"><?= e(s('email')) ?></a></p>
       <p><strong>Phone</strong><br><a href="tel:<?= e(preg_replace('/[^0-9+]/', '', s('phone'))) ?>"><?= e(s('phone')) ?></a></p>

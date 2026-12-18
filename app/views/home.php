@@ -12,6 +12,7 @@ echo reg_strip();
       <div class="btn-row">
         <a class="btn btn-teal" href="/approach"><?= e(c('home.btn_approach')) ?></a>
         <a class="btn btn-outline" href="/connect"><?= e(c('home.btn_connect')) ?></a>
+        <?php if (onboarding_url() !== ''): ?><a class="btn btn-gold" href="<?= e(onboarding_url()) ?>" rel="noopener"><?= e(s('onboarding_label')) ?> →</a><?php endif ?>
       </div>
       <p class="eyebrow"><?= e(c('home.approach_label')) ?></p>
       <h2><?= e(c('home.approach_title')) ?></h2>
