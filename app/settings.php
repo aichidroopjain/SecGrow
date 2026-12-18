@@ -93,9 +93,11 @@ return [
   ]],
 
   'theme' => ['label' => 'Theme colours', 'fields' => [
-    'color_teal' => ['Deep Teal', 'color', '#1F5752'],
-    'color_gold' => ['Soft Gold', 'color', '#EED6A5'],
-    'color_ivory' => ['Ivory background', 'color', '#FAF6EE'],
-    'color_ink' => ['Body text', 'color', '#1E2B2A'],
+    'color_teal' => ['Deep Teal: headings, dark bands, header and footer', 'color', '#063938'],
+    'color_gold' => ['Soft Gold: text and lines on Deep Teal', 'color', '#F0DEA3'],
+    'color_button' => ['Gold: buttons, with dark text', 'color', '#E1CA6D'],
+    'color_terra' => ['Terracotta: small accents only (never for figures or returns)', 'color', '#865749'],
+    'color_ivory' => ['Ivory: page background', 'color', '#FEFDF9'],
+    'color_ink' => ['Body text', 'color', '#1F2A27'],
   ]],
 ];

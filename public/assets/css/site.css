@@ -8,7 +8,7 @@
 @font-face{font-family:Montserrat;src:url(../fonts/montserrat-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:Montserrat;src:url(../fonts/montserrat-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
 
-:root{--teal:#1F5752;--gold:#EED6A5;--ivory:#FAF6EE;--ink:#1E2B2A;--teal-d:color-mix(in srgb,var(--teal) 80%,#000);--line:#E6DCC8;--muted:#55625F;--gold-d:#9A7B3E;--r:10px;--serif:"Cormorant Garamond",Georgia,serif;--sans:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+:root{--teal:#063938;--gold:#F0DEA3;--ivory:#FEFDF9;--ink:#1F2A27;--teal-d:color-mix(in srgb,var(--teal) 80%,#000);--line:#E6DCC8;--muted:#55625F;--gold-d:#9A7B3E;--r:10px;--serif:"Cormorant Garamond",Georgia,serif;--sans:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:90px}
 body{margin:0;background:var(--ivory);color:var(--ink);font:400 16px/1.65 var(--sans)}
@@ -400,3 +400,44 @@ h1,h2,h3,p,li,a,td,th{overflow-wrap:break-word}
 .sop .prose h4{font:600 .8rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:#7A6A3C;margin:1.5em 0 .4em}
 .sop .prose ol,.sop .prose ul{padding-left:1.3em}.sop .prose li{margin:.45em 0}
 @media (max-width:820px){.toc-sop a{padding:9px 0}.sop.sop-sub{padding-left:12px}h2.sop-h{font-size:1.6rem}h3.sop-h{font-size:1.3rem}}
+
+/* ===== Theme from the page-content deck v33, slide "Colours, fonts and patterns" =====
+   Ivory page, Deep Teal headings, bands, header and footer, Soft Gold text and lines on teal,
+   Gold buttons with dark text, Terracotta for small accents only. Patterns stay low contrast. */
+:root{--teal:#063938;--gold:#F0DEA3;--btn-gold:#E1CA6D;--terra:#865749;--ivory:#FEFDF9;--ink:#1F2A27;--gold-d:#7A5C22;--line:#E8DFCB;--cream:#FBF6EA;--muted:#55625F;
+  --dots:radial-gradient(rgba(240,222,163,.13) 1.1px,transparent 1.5px);--diamonds:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='%23EFE3C2' fill-opacity='.4'%3E%3Cpath d='M25 14h6v4h-6zM21 18h14v4H21zM17 22h22v4H17zM13 26h30v4H13zM17 30h22v4H17zM21 34h14v4H21zM25 38h6v4h-6z'/%3E%3C/g%3E%3C/svg%3E");--orn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath fill='%23C9A63C' d='M6 0h2v2H6zM4 2h6v2H4zM2 4h10v2H2zM0 6h14v2H0zM2 8h10v2H2zM4 10h6v2H4zM6 12h2v2H6z'/%3E%3C/svg%3E")}
+.btn-gold{background:var(--btn-gold);border-color:var(--btn-gold);color:var(--teal)}
+.btn-teal{background:var(--teal);color:#fff}
+/* header on Deep Teal with the Soft Gold logo */
+.site-header{background:var(--teal);border-bottom:1px solid rgba(240,222,163,.28)}
+.menu ul a{color:#F6F1E3}
+.menu ul a:hover,.menu ul a[aria-current]{color:var(--gold);border-color:var(--btn-gold)}
+.menu-btn span{background:var(--gold)}
+.site-header .btn-teal{background:transparent;border-color:var(--gold);color:var(--gold)}
+.site-header .btn-teal:hover{background:rgba(240,222,163,.12)}
+.site-header a:focus-visible,.site-header button:focus-visible,.site-footer a:focus-visible,.hero a:focus-visible{outline-color:var(--gold)}
+/* dot grid on Deep Teal bands and the footer */
+.hero,.site-footer,.cta-card{background-image:var(--dots);background-size:18px 18px}
+.site-footer{color:#EDF1EC}
+.f-reg{border-bottom-color:rgba(240,222,163,.25)}
+/* stepped diamond, cream on ivory, on light section backgrounds */
+.section.alt{background:var(--cream) var(--diamonds)}
+.reg-strip{background:#F6EFDD;color:var(--teal);border-bottom:1px solid var(--line)}
+.band-img{background:#F6EFDD}
+/* heading ornament: thin gold lines beside the small heading, and lines with a stepped diamond under page headings */
+.eyebrow{display:inline-flex;align-items:center;gap:10px;max-width:100%}
+.eyebrow::before,.eyebrow::after{content:"";flex:none;width:26px;height:5px;border-top:1px solid var(--btn-gold);border-bottom:1px solid var(--btn-gold)}
+.hero .eyebrow,.eyebrow.gold{color:var(--gold)}
+main .section h1::after{content:"";display:block;width:150px;height:14px;margin-top:.4em;background:var(--orn) center/14px 14px no-repeat,linear-gradient(var(--btn-gold),var(--btn-gold)) left center/58px 1px no-repeat,linear-gradient(var(--btn-gold),var(--btn-gold)) right center/58px 1px no-repeat}
+/* terracotta: small accents only */
+.pull{border-left-color:var(--terra)}
+.card .num{color:var(--terra)}
+.sop.sop-sub{border-left-color:var(--btn-gold)}.sop{border-top-color:var(--btn-gold)}
+.sop .prose h4{color:var(--gold-d)}
+.float-connect{border-color:var(--btn-gold)}
+@media (max-width:1060px){
+  .menu{background:var(--teal);border-bottom:1px solid rgba(240,222,163,.28)}
+  .menu ul a{border-bottom:1px solid rgba(240,222,163,.2)}
+}
+@media print{.eyebrow::before,.eyebrow::after,main .section h1::after{display:none}}
+.teaser .eyebrow::after,.card .eyebrow::after{display:none}

@@ -41,14 +41,15 @@ function page(string $view, array $vars = []): void
 <meta property="og:image" content="<?= e(str_starts_with($og, 'http') ? $og : $site . $og) ?>">
 <link rel="icon" type="image/png" href="<?= e(image('favicon', '/assets/img/favicon.png')) ?>">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/css/site.css?v=12">
-<style>:root{--teal:<?= e(s('color_teal')) ?>;--gold:<?= e(s('color_gold')) ?>;--ivory:<?= e(s('color_ivory')) ?>;--ink:<?= e(s('color_ink')) ?>}</style>
+<link rel="stylesheet" href="/assets/css/site.css?v=13">
+<meta name="theme-color" content="<?= e(s('color_teal')) ?>">
+<style>:root{--teal:<?= e(s('color_teal')) ?>;--gold:<?= e(s('color_gold')) ?>;--btn-gold:<?= e(s('color_button')) ?>;--terra:<?= e(s('color_terra')) ?>;--ivory:<?= e(s('color_ivory')) ?>;--ink:<?= e(s('color_ink')) ?>}</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap hdr">
-    <a class="logo" href="/"><img src="<?= e(image('logo_header', '/assets/img/logo-header.png')) ?>" alt="<?= e(s('brand_name')) ?>" width="220" height="40"></a>
+    <a class="logo" href="/"><img src="<?= e(image('logo_header', '/assets/img/logo-header-gold.png')) ?>" alt="<?= e(s('brand_name')) ?>" width="220" height="40"></a>
     <button class="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Open menu"><span></span><span></span><span></span></button>
     <nav id="menu" class="menu" aria-label="Main">
       <ul>

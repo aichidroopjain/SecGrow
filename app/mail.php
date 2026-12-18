@@ -51,7 +51,7 @@ function mail_html(string $text): string
     $teal = htmlspecialchars(s('color_teal'));
     $gold = htmlspecialchars(s('color_gold'));
     $foot = htmlspecialchars(s('company_name') . ' | ' . s('reg_line_1') . ' | ' . s('reg_line_2'));
-    return "<!doctype html><html><body style=\"margin:0;background:#FAF6EE;font-family:Arial,Helvetica,sans-serif;color:#1E2B2A\">"
+    return "<!doctype html><html><body style=\"margin:0;background:#FEFDF9;font-family:Arial,Helvetica,sans-serif;color:#1F2A27\">"
         . "<div style=\"max-width:600px;margin:0 auto;background:#ffffff\"><div style=\"background:$teal;color:$gold;padding:18px 24px;font-size:20px;letter-spacing:1px\">" . htmlspecialchars(s('brand_name')) . "</div>"
         . "<div style=\"padding:24px;font-size:15px;line-height:1.6\">$safe</div>"
         . (str_contains($text, s('reg_line_1')) ? "<div style=\"border-top:3px solid $gold\"></div>" : "<div style=\"border-top:3px solid $gold;padding:14px 24px;font-size:11px;line-height:1.5;color:#55625F\">$foot<br>" . htmlspecialchars(lines(s('risk_lines'))[0] ?? '') . "</div>")

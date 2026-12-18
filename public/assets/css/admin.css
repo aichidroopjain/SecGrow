@@ -1,4 +1,4 @@
-:root{--teal:#1F5752;--gold:#EED6A5;--ivory:#FAF6EE;--line:#E3DACA}
+:root{--teal:#063938;--gold:#F0DEA3;--ivory:#FEFDF9;--line:#E3DACA}
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:#F6F3EC;color:#1E2B2A}
 a{color:var(--teal)}
@@ -75,7 +75,7 @@ table.comm td{vertical-align:middle}
 button.sl{cursor:pointer}
 .sl.open{background:#E3F1EA;border-color:#7DBB98;color:#1F5B39}
 .sl.blocked{background:#FBEAE7;border-color:#E3A69C;color:#8E3227}
-.sl.booked{background:#1F5752;border-color:#1F5752;color:#fff}
+.sl.booked{background:#063938;border-color:#063938;color:#fff}
 .sl.booked small{font-weight:400;font-size:.68rem}
 .sl.past{background:#F1EEE7;border-color:#E3DACA;color:#A39C8C}
 .legend .sl{min-height:28px;min-width:0;margin-right:6px}

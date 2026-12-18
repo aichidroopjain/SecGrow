@@ -46,7 +46,7 @@
           'address' => s('address'), 'cin' => s('cin'), 'email' => s('email'), 'phone' => s('phone'), 'site' => preg_replace('#^https?://#', '', s('site_url')),
           'disclosure' => s('distributor_disclosure'), 'risks' => lines(s('risk_lines')), 'disclaimer' => c('tools.disclaimer'), 'note' => c('tools.pdf_note'),
           'teal' => s('color_teal'), 'gold' => s('color_gold'), 'date' => date('j F Y')]; ?>
-<dialog id="pdf-dialog" class="pdf-dialog" aria-labelledby="pdf-dialog-title" data-assets="/assets/" data-logo="<?= e(image('logo_header', '/assets/img/logo-header.png')) ?>" data-pdf="<?= e(json_encode($pdf, JSON_UNESCAPED_UNICODE)) ?>">
+<dialog id="pdf-dialog" class="pdf-dialog" aria-labelledby="pdf-dialog-title" data-assets="/assets/" data-logo="<?= e(image('logo_light', '/assets/img/logo-header.png')) ?>" data-pdf="<?= e(json_encode($pdf, JSON_UNESCAPED_UNICODE)) ?>">
   <form method="dialog" novalidate>
     <h2 id="pdf-dialog-title" class="h3"><?= e(c('tools.pdf_title')) ?></h2>
     <label for="pdf-client-name"><?= e(c('tools.pdf_name_label')) ?></label>

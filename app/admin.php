@@ -2,7 +2,8 @@
 /** Admin panel at /admin. Everything on the public site is edited from here. */
 
 $IMAGE_SLOTS = [
-    'logo_header' => ['Header logo (horizontal, Deep Teal)', '/assets/img/logo-header.png'],
+    'logo_header' => ['Header logo (horizontal, Soft Gold, shown on the Deep Teal header)', '/assets/img/logo-header-gold.png'],
+    'logo_light' => ['Logo for light backgrounds (horizontal, Deep Teal, used on calculator PDFs)', '/assets/img/logo-header.png'],
     'logo_footer' => ['Footer mark (symbol, Soft Gold)', '/assets/img/logo-symbol-gold.png'],
     'favicon' => ['Browser tab icon (square PNG)', '/assets/img/favicon.png'],
     'share' => ['Sharing image for WhatsApp and LinkedIn (1200 × 630)', '/assets/img/v_desert_stepwell.jpg'],

@@ -6,7 +6,7 @@ define('DATA_DIR', ROOT . '/data');
 define('SOP_PAGE_BODY', '<p>{distributor_disclosure} The steps on this page are part of our distribution service. They are not a separate, paid advisory or planning service.</p>
 <p>Each section below sets out why the step exists, who is responsible, the steps we follow, our timelines, the records we keep and what we do not do. Questions about this procedure: <a href="mailto:{email}">{email}</a> · {phone}. Complaints: see <a href="/grievance-redressal">Grievance Redressal</a>.</p>');
 define('ON_VERCEL', getenv('VERCEL') !== false && getenv('VERCEL') !== '');
-define('SCHEMA_VERSION', '6');
+define('SCHEMA_VERSION', '7');
 
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
@@ -101,6 +101,10 @@ function migrate(PDO $pdo): void
     // version 4: sign-in sessions and uploaded files are kept in the database, so the site runs on hosts without a writable disk (Vercel)
     $pdo->exec('CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, data TEXT, at INTEGER)');
     $pdo->exec('CREATE TABLE IF NOT EXISTS files (path TEXT PRIMARY KEY, mime TEXT, data TEXT, size INTEGER, created TEXT)');
+    // version 7: colours from the page-content deck v33. Saved colours that still hold the earlier defaults are cleared so the new ones apply.
+    $old = ['set:color_teal' => '#1F5752', 'set:color_gold' => '#EED6A5', 'set:color_ivory' => '#FAF6EE', 'set:color_ink' => '#1E2B2A'];
+    $del = $pdo->prepare('DELETE FROM kv WHERE k = ? AND UPPER(v) = ?');
+    foreach ($old as $k => $v) $del->execute([$k, $v]);
     // version 6: Client Life Cycle SOP as separate sections, each editable in admin
     $pdo->exec(ddl('CREATE TABLE IF NOT EXISTS sops (id INTEGER PRIMARY KEY, number TEXT, title TEXT, summary TEXT, body TEXT, visible INTEGER DEFAULT 1, sort INTEGER DEFAULT 0)'));
     if (!$pdo->query('SELECT COUNT(*) FROM sops')->fetchColumn()) {
