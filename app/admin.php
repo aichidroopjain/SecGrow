@@ -670,22 +670,30 @@ function admin_page(string $title, callable $body, bool $nav = true): void
     $flash = $_SESSION['flash'] ?? null;
     unset($_SESSION['flash']);
     $cur = '/' . trim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/');
-    $items = [
-        '/admin' => 'Dashboard',
-        '/admin/settings' => 'Company and settings',
-        '/admin/content' => 'Page text',
-        '/admin/images' => 'Logo and images',
+    $col = schema('collections');
+    $c = fn(string $k) => '/admin/c/' . $k;
+    // The side menu, section by section
+    $menu = [
+        'Overview' => ['/admin' => 'Dashboard'],
+        'Company and brand' => ['/admin/settings' => 'Company and settings', '/admin/images' => 'Logo and images', $c('people') => $col['people']['label']],
+        'Website pages' => ['/admin/content' => 'Page text', $c('products') => $col['products']['label'], $c('faqs') => $col['faqs']['label'], $c('resources') => $col['resources']['label']],
+        'SECGROWnomics' => [$c('articles') => 'Articles', $c('social_posts') => $col['social_posts']['label'], $c('tools') => $col['tools']['label']],
+        'Compliance' => [$c('pages') => $col['pages']['label'], $c('sops') => $col['sops']['label'], '/admin/commission' => 'Commission files (AMC)'],
+        'Enquiries and calls' => ['/admin/enquiries' => 'Enquiries', '/admin/slots' => 'Call slots'],
+        'Access and records' => ['/admin/users' => 'Administrators and sign-in record', '/admin/backup' => 'Download backup'],
     ];
-    foreach (schema('collections') as $k => $c) $items['/admin/c/' . $k] = $c['label'];
-    $items['/admin/commission'] = 'Commission files (AMC)';
-    $items['/admin/slots'] = 'Call slots';
-    $items += ['/admin/enquiries' => 'Enquiries', '/admin/users' => 'Administrators', '/admin/backup' => 'Download backup'];
+    $placed = array_merge(...array_values(array_map('array_keys', $menu)));
+    foreach ($col as $k => $def) if (!in_array($c($k), $placed, true)) $menu['Other'][$c($k)] = $def['label'];
     ?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-    <title><?= e($title) ?> · Admin · <?= e(s('brand_name')) ?></title><link rel="icon" href="/assets/img/favicon.png"><link rel="stylesheet" href="/assets/css/admin.css?v=13"></head>
+    <title><?= e($title) ?> · Admin · <?= e(s('brand_name')) ?></title><link rel="icon" href="/assets/img/favicon.png"><link rel="stylesheet" href="/assets/css/admin.css?v=14"></head>
     <body class="<?= $nav ? 'has-nav' : 'bare' ?>">
     <?php if ($nav): ?>
     <aside class="side"><a class="brand" href="/admin"><img src="<?= e(image('logo_header', '/assets/img/logo-header-gold.png')) ?>" alt="<?= e(s('brand_name')) ?>"><span>Website admin</span></a>
-      <nav><?php foreach ($items as $href => $label): $on = $href === '/admin' ? $cur === '/admin' : str_starts_with($cur, $href); ?><a href="<?= $href ?>"<?= $on ? ' class="on"' : '' ?>><?= e($label) ?></a><?php endforeach ?></nav>
+      <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Show or hide the menu"><label for="nav-toggle" class="nav-btn"><span class="open">Menu</span><span class="close">Close menu</span></label>
+      <nav aria-label="Admin menu"><?php $i = 0; foreach ($menu as $section => $items): $i++; ?>
+        <div class="nav-sec"><p class="nav-head" id="nav-sec-<?= $i ?>"><?= e($section) ?></p>
+          <ul aria-labelledby="nav-sec-<?= $i ?>"><?php foreach ($items as $href => $label): $on = $href === '/admin' ? $cur === '/admin' : ($cur === $href || str_starts_with($cur, $href . '/')); ?><li><a href="<?= $href ?>"<?= $on ? ' class="on" aria-current="page"' : '' ?>><?= e($label) ?></a></li><?php endforeach ?></ul></div>
+      <?php endforeach ?></nav>
       <div class="me">Signed in as <?= e($_SESSION['admin_name'] ?? '') ?><br><a href="/" target="_blank">View website ↗</a> · <a href="/admin/logout">Sign out</a></div>
     </aside>
     <?php endif ?>
