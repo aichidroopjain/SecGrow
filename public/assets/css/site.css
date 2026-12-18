@@ -382,3 +382,10 @@ h1,h2,h3,p,li,a,td,th{overflow-wrap:break-word}
 .steps-list p{margin:0;font-size:.93rem}
 @media (max-width:1060px){.steps-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:599px){.steps-list{grid-template-columns:minmax(0,1fr)}}
+
+/* sitemap page */
+.sitemap{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px;margin-top:24px}
+.sitemap h2{font-size:1.35rem;margin:0 0 .4em}
+.sitemap ul{list-style:none;padding:0;margin:0}.sitemap ul ul{padding-left:18px;border-left:2px solid var(--gold);margin:.3em 0 .6em}
+.sitemap li{margin:.15em 0}.sitemap a{display:inline-block;padding:5px 0;color:var(--teal)}
+@media (max-width:700px){.sitemap{grid-template-columns:minmax(0,1fr)}.sitemap a{padding:9px 0}}

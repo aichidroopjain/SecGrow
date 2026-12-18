@@ -84,6 +84,9 @@ switch (true) {
         if (s('login_url') !== '') redirect(s('login_url'));
         page('simple', ['title' => 'Client Login · ' . s('brand_name'), 'heading' => 'Client Login', 'text' => 'Online access for clients is being set up. In the meantime, please contact us for statements or service requests.']);
         break;
+    case $path === '/sitemap':
+        page('sitemap_page', ['title' => 'Sitemap · ' . s('brand_name'), 'desc' => 'A list of every page on the ' . s('brand_name') . ' website.']);
+        break;
     case $path === '/robots.txt':
         header('Content-Type: text/plain');
         echo "User-agent: *\nDisallow: /admin\nSitemap: " . rtrim(s('site_url'), '/') . "/sitemap.xml\n";
