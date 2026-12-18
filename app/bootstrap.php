@@ -3,8 +3,10 @@ declare(strict_types=1);
 
 define('ROOT', dirname(__DIR__));
 define('DATA_DIR', ROOT . '/data');
+define('SOP_PAGE_BODY', '<p>{distributor_disclosure} The steps on this page are part of our distribution service. They are not a separate, paid advisory or planning service.</p>
+<p>Each section below sets out why the step exists, who is responsible, the steps we follow, our timelines, the records we keep and what we do not do. Questions about this procedure: <a href="mailto:{email}">{email}</a> · {phone}. Complaints: see <a href="/grievance-redressal">Grievance Redressal</a>.</p>');
 define('ON_VERCEL', getenv('VERCEL') !== false && getenv('VERCEL') !== '');
-define('SCHEMA_VERSION', '5');
+define('SCHEMA_VERSION', '6');
 
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
@@ -99,9 +101,19 @@ function migrate(PDO $pdo): void
     // version 4: sign-in sessions and uploaded files are kept in the database, so the site runs on hosts without a writable disk (Vercel)
     $pdo->exec('CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, data TEXT, at INTEGER)');
     $pdo->exec('CREATE TABLE IF NOT EXISTS files (path TEXT PRIMARY KEY, mime TEXT, data TEXT, size INTEGER, created TEXT)');
+    // version 6: Client Life Cycle SOP as separate sections, each editable in admin
+    $pdo->exec(ddl('CREATE TABLE IF NOT EXISTS sops (id INTEGER PRIMARY KEY, number TEXT, title TEXT, summary TEXT, body TEXT, visible INTEGER DEFAULT 1, sort INTEGER DEFAULT 0)'));
+    if (!$pdo->query('SELECT COUNT(*) FROM sops')->fetchColumn()) {
+        $st = $pdo->prepare('INSERT INTO sops (number, title, summary, body, visible, sort) VALUES (?, ?, ?, ?, 1, ?)');
+        foreach (require __DIR__ . '/seed_sops.php' as $i => $r) $st->execute([$r['number'], $r['title'], $r['summary'], $r['body'], ($i + 1) * 10]);
+        // the page itself keeps only its opening text; the old single-block procedure is replaced by the sections
+        $pg = $pdo->query("SELECT id, body FROM pages WHERE slug = 'client-life-cycle-sop'")->fetch();
+        if ($pg && str_contains((string)$pg['body'], '<h2>1. Onboarding and KYC</h2>'))
+            $pdo->prepare('UPDATE pages SET body = ? WHERE id = ?')->execute([SOP_PAGE_BODY, $pg['id']]);
+    }
     // version 5: on Postgres, switch on row level security with no policies, so that Supabase's public Data API cannot read or change any table.
     // The website connects as the table owner, which is not affected.
-    if (is_pg()) foreach (['kv', 'admins', 'login_attempts', 'products', 'articles', 'tools', 'people', 'faqs', 'resources', 'pages', 'enquiries', 'images', 'amcs', 'slot_blocks', 'sessions', 'files'] as $t)
+    if (is_pg()) foreach (['kv', 'admins', 'login_attempts', 'products', 'articles', 'tools', 'people', 'faqs', 'resources', 'pages', 'enquiries', 'images', 'amcs', 'slot_blocks', 'sessions', 'files', 'sops'] as $t)
         $pdo->exec("ALTER TABLE $t ENABLE ROW LEVEL SECURITY");
     $pdo->prepare('INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v')->execute(['schema', SCHEMA_VERSION]);
 }

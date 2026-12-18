@@ -69,6 +69,17 @@ return [
       'visible' => ['Show on the site', 'checkbox'],
       'sort' => ['Order', 'number'],
     ]],
+  'sops' => [
+    'label' => 'Client Life Cycle SOP sections', 'singular' => 'SOP section', 'order' => 'sort ASC, id ASC', 'list' => ['number', 'title', 'visible'],
+    'help' => 'Each row is one section of the Client Life Cycle SOP page. A number with a dot, such as 2.1, is shown as a sub-section of section 2. The opening text and the "Last updated" date of the page are under Policies and other pages. Timelines and roles here are drafts: please confirm them against your own practice.',
+    'fields' => [
+      'number' => ['Number (for example 2 or 2.1)', 'text'],
+      'title' => ['Section heading', 'text'],
+      'summary' => ['One-line summary shown under the heading', 'textarea'],
+      'body' => ['Detailed procedure', 'html'],
+      'visible' => ['Show on the site', 'checkbox'],
+      'sort' => ['Order', 'number'],
+    ]],
   'faqs' => [
     'label' => 'FAQs', 'singular' => 'question', 'order' => 'sort ASC, id ASC', 'list' => ['question', 'visible'],
     'fields' => [

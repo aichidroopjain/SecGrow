@@ -482,7 +482,7 @@ if ($route === '/users') {
 if ($route === '/backup') {
     // One JSON file with every table except sign-in sessions. Uploaded files are included.
     $out = ['made' => date('c'), 'schema' => SCHEMA_VERSION, 'tables' => []];
-    foreach (['kv', 'admins', 'products', 'articles', 'tools', 'people', 'faqs', 'resources', 'pages', 'enquiries', 'images', 'amcs', 'slot_blocks', 'files'] as $t) $out['tables'][$t] = rows("SELECT * FROM $t");
+    foreach (['kv', 'admins', 'products', 'articles', 'tools', 'people', 'faqs', 'resources', 'pages', 'enquiries', 'images', 'amcs', 'slot_blocks', 'sops', 'files'] as $t) $out['tables'][$t] = rows("SELECT * FROM $t");
     header('Content-Type: application/json');
     header('Content-Disposition: attachment; filename="secgrow-wealth-backup-' . date('Y-m-d') . '.json"');
     echo json_encode($out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);

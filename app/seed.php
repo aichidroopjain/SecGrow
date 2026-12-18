@@ -227,63 +227,8 @@ return [
 
     ['slug' => 'client-life-cycle-sop', 'title' => 'Client Life Cycle SOP', 'eyebrow' => 'STANDARD OPERATING PROCEDURE', 'intro' => 'The steps we follow with every client, from the first meeting to regular reviews and record keeping. SOP means Standard Operating Procedure: a written set of steps that we follow the same way each time.', 'updated_label' => '[Date to be inserted before publication]', 'footer_group' => 'legal', 'sort' => 4,
      'meta_desc' => 'The steps SECGROW® Wealth follows with every client: onboarding and KYC, risk assessment, transactions, reviews and record keeping.',
-     'body' => '<p>{distributor_disclosure} The steps below are part of our distribution service. They are not a separate, paid advisory or planning service.</p>
-<h2>1. Onboarding and KYC</h2>
-<p>Onboarding means opening your account with us. KYC means Know Your Customer: a one-time identity and address check that the law requires before anyone can invest.</p>
-<ul>
-<li><strong>First conversation.</strong> We explain who we are, that we are a distributor, how we are paid, and the difference between Regular and Direct Plans.</li>
-<li><strong>Identity check.</strong> We check whether your KYC is already complete. If it is not, we help you complete it with your PAN, Aadhaar or other accepted address proof, a photograph, and in-person or video verification.</li>
-<li><strong>Your details.</strong> We record your bank account, mobile number, email, tax status and, for investments from abroad, the required FATCA declaration (a tax residency declaration).</li>
-<li><strong>Nominee.</strong> We ask you to name a nominee, the person who should receive your investments if something happens to you, or to formally opt out.</li>
-<li><strong>Checks we must make.</strong> We follow anti-money-laundering rules. We may ask about the source of funds, and we do not accept cash or third-party payments.</li>
-<li><strong>Consent.</strong> We take your consent to use your personal information, as explained in our <a href="/privacy">Privacy Policy</a>.</li>
-</ul>
-<h2>2. Risk Assessment</h2>
-<h3>2.1 Risk Profiling</h3>
-<p>Risk profiling means understanding how much risk you are able and willing to take. We ask a set of written questions about your age, income, savings, loans, dependants, investment experience, how long you can stay invested, and how you would feel if your investment fell in value. Your answers place you in a risk group, from low to very high. We record the result, share it with you, and repeat the exercise at least once a year or when your situation changes.</p>
-<h3>2.2 Suitability</h3>
-<p>Suitability means matching the product to the person. We suggest a product category only when its risk level, shown on its risk label (the riskometer or risk band), its minimum investment and its holding period fit your risk group, your need and your time frame. We explain the features, risks, costs and exit terms in plain words, and we give you the official scheme documents. The final decision to invest is always yours.</p>
-<h3>2.3 Unsuitability</h3>
-<p>Sometimes a product you ask for does not fit your risk group or time frame. When this happens:</p>
-<ul>
-<li>We tell you clearly, in writing, that the product is not suitable for you and why.</li>
-<li>We do not encourage the investment.</li>
-<li>If you still wish to go ahead on your own decision, we ask for your written confirmation that you have understood the risks, and we keep it on record.</li>
-<li>We do not offer products that you are not eligible for, such as products with a minimum investment set by SEBI that you do not meet.</li>
-</ul>
-<h3>2.4 Goal Planning</h3>
-<p>We ask what you are investing for, such as a child’s education, a home or retirement, how much it may cost and when you will need the money. We use this to discuss a suitable time frame and amount to invest, using simple illustrations. These illustrations use assumed rates and are not a promise of returns. This discussion is part of our distribution service. It is not a comprehensive financial plan.</p>
-<h2>3. Financial and Non-Financial Transactions</h2>
-<p><strong>Financial transactions</strong> move money: a purchase, a SIP (regular monthly investment), a withdrawal (redemption), a switch between schemes, or a regular transfer or withdrawal plan.</p>
-<ul>
-<li>We act only on your instruction, given in writing, through Client Login or by another recorded method.</li>
-<li>You approve each transaction yourself, usually with a one-time password sent to your own mobile or email. We never ask you to share it with us.</li>
-<li>Money moves only between your own bank account and the fund house or product provider.</li>
-<li>Before each purchase, we tell you that the scheme is a Regular Plan and share the commission we receive.</li>
-<li>You receive a confirmation and an account statement directly from the fund house or its registrar.</li>
-</ul>
-<p><strong>Non-financial transactions</strong> change your details without moving money: a change of bank account, address, mobile number, email or nominee, a KYC update, or the transfer of investments to family after a death.</p>
-<ul>
-<li>We tell you which form and proofs are needed, submit the request and follow up until it is done.</li>
-<li>Requests are normally submitted within 2 working days of receiving complete papers.</li>
-</ul>
-<h2>4. Review and Rebalancing</h2>
-<p>A review means looking at your investments together. Rebalancing means bringing your mix of investments back to the level of risk you chose, after markets have moved it.</p>
-<ul>
-<li>We offer a review at least once a year, and also when your situation, your needs or your risk group changes.</li>
-<li>In a review we look at what you hold, how it has done, whether it still fits your risk group and time frame, and whether your nominee and contact details are up to date.</li>
-<li>We suggest a change only when there is a clear reason for you, and we explain the exit charges and taxes that may apply. We do not suggest switching just to create transactions.</li>
-<li>No change is made without your instruction.</li>
-</ul>
-<h2>5. Documentation and Record Keeping</h2>
-<ul>
-<li>We keep your KYC papers, risk profile, suitability notes, any unsuitability confirmation, transaction instructions, review notes and complaints.</li>
-<li>Records are kept for the period required by law, which is at least five years, and longer where the rules require it.</li>
-<li>Records are stored securely, and only people who need them for your service can see them.</li>
-<li>You can ask for a copy of your records at any time.</li>
-<li>Your personal information is handled as described in our <a href="/privacy">Privacy Policy</a>.</li>
-</ul>
-<p>Questions about this procedure: <a href="mailto:{email}">{email}</a> · {phone}. Complaints: see <a href="/grievance-redressal">Grievance Redressal</a>.</p>'],
+     'body' => '<p>{distributor_disclosure} The steps on this page are part of our distribution service. They are not a separate, paid advisory or planning service.</p>
+<p>Each section below sets out why the step exists, who is responsible, the steps we follow, our timelines, the records we keep and what we do not do. Questions about this procedure: <a href="mailto:{email}">{email}</a> · {phone}. Complaints: see <a href="/grievance-redressal">Grievance Redressal</a>.</p>'],
 
     ['slug' => 'disclaimer', 'title' => 'Disclaimer', 'eyebrow' => 'WEBSITE DISCLAIMER', 'intro' => '', 'updated_label' => '[Date to be inserted before publication]', 'footer_group' => 'legal', 'sort' => 5,
      'meta_desc' => 'Website disclaimer for wealth.secgrow.com.',
