@@ -620,15 +620,15 @@ function admin_page(string $title, callable $body, bool $nav = true): void
     $items['/admin/slots'] = 'Call slots';
     $items += ['/admin/enquiries' => 'Enquiries', '/admin/users' => 'Administrators', '/admin/backup' => 'Download backup'];
     ?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-    <title><?= e($title) ?> · Admin · <?= e(s('brand_name')) ?></title><link rel="icon" href="/assets/img/favicon.png"><link rel="stylesheet" href="/assets/css/admin.css?v=9"></head>
+    <title><?= e($title) ?> · Admin · <?= e(s('brand_name')) ?></title><link rel="icon" href="/assets/img/favicon.png"><link rel="stylesheet" href="/assets/css/admin.css?v=10"></head>
     <body class="<?= $nav ? 'has-nav' : 'bare' ?>">
     <?php if ($nav): ?>
-    <aside class="side"><a class="brand" href="/admin"><img src="/assets/img/logo-symbol-gold.png" alt=""> <span>Website admin</span></a>
+    <aside class="side"><a class="brand" href="/admin"><img src="<?= e(image('logo_header', '/assets/img/logo-header-gold.png')) ?>" alt="<?= e(s('brand_name')) ?>"><span>Website admin</span></a>
       <nav><?php foreach ($items as $href => $label): $on = $href === '/admin' ? $cur === '/admin' : str_starts_with($cur, $href); ?><a href="<?= $href ?>"<?= $on ? ' class="on"' : '' ?>><?= e($label) ?></a><?php endforeach ?></nav>
       <div class="me">Signed in as <?= e($_SESSION['admin_name'] ?? '') ?><br><a href="/" target="_blank">View website ↗</a> · <a href="/admin/logout">Sign out</a></div>
     </aside>
     <?php endif ?>
-    <main class="main"><?php if (!$nav): ?><img class="login-logo" src="/assets/img/logo-header.png" alt="<?= e(s('brand_name')) ?>"><?php endif ?>
+    <main class="main"><?php if (!$nav): ?><img class="login-logo" src="<?= e(image('logo_header', '/assets/img/logo-header-gold.png')) ?>" alt="<?= e(s('brand_name')) ?>"><?php endif ?>
       <h1><?= e($title) ?></h1>
       <?php if ($flash): ?><p class="<?= $flash[0] === 'err' ? 'err' : 'ok' ?>"><?= e($flash[1]) ?></p><?php endif ?>
       <?php $body(); ?>

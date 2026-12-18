@@ -85,3 +85,64 @@ button.sl{cursor:pointer}
 button.sl:hover{filter:brightness(.95)}
 button.sl{min-height:54px}
 .slot-all{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}.slot-all label{margin:0}.slot-all select{display:block;margin-top:4px;min-height:40px}
+
+/* Theme from the page-content deck v33: same colours, fonts and patterns as the website */
+@font-face{font-family:"Cormorant Garamond";src:url(../fonts/cormorant-garamond-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(../fonts/cormorant-garamond-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(../fonts/cormorant-garamond-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Montserrat;src:url(../fonts/montserrat-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Montserrat;src:url(../fonts/montserrat-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Montserrat;src:url(../fonts/montserrat-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:Montserrat;src:url(../fonts/montserrat-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{--teal:#063938;--gold:#F0DEA3;--btn-gold:#E1CA6D;--terra:#865749;--ivory:#FEFDF9;--ink:#1F2A27;--line:#E8DFCB;--cream:#FBF6EA;--gold-d:#7A5C22;--serif:"Cormorant Garamond",Georgia,serif;--sans:Montserrat,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --dots:radial-gradient(rgba(240,222,163,.13) 1.1px,transparent 1.5px);--diamonds:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Cg fill='%23EFE3C2' fill-opacity='.4'%3E%3Cpath d='M25 14h6v4h-6zM21 18h14v4H21zM17 22h22v4H17zM13 26h30v4H13zM17 30h22v4H17zM21 34h14v4H21zM25 38h6v4h-6z'/%3E%3C/g%3E%3C/svg%3E");--orn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14'%3E%3Cpath fill='%23C9A63C' d='M6 0h2v2H6zM4 2h6v2H4zM2 4h10v2H2zM0 6h14v2H0zM2 8h10v2H2zM4 10h6v2H4zM6 12h2v2H6z'/%3E%3C/svg%3E")}
+body{font-family:var(--sans);background:var(--ivory) var(--diamonds);color:var(--ink)}
+a{color:var(--teal)}
+h1{font:600 2.1rem/1.15 var(--serif);color:var(--teal);margin-bottom:22px}
+h1::after{content:"";display:block;width:150px;height:14px;margin-top:.35em;background:var(--orn) center/14px 14px no-repeat,linear-gradient(var(--btn-gold),var(--btn-gold)) left center/58px 1px no-repeat,linear-gradient(var(--btn-gold),var(--btn-gold)) right center/58px 1px no-repeat}
+h2{font:600 1.45rem/1.2 var(--serif);color:var(--teal)}
+.side{background:var(--teal) var(--dots) 0 0/22px 22px;color:#F3ECD6;border-right:1px solid rgba(240,222,163,.25)}
+.side .brand{flex-direction:column;align-items:flex-start;gap:8px;padding:4px 8px 16px;margin-bottom:12px;border-bottom:1px solid rgba(240,222,163,.25)}
+.side .brand img{width:170px;max-width:100%;height:auto}
+.side .brand span{font:600 .72rem var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.side nav a{color:#F3ECD6;border-left:2px solid transparent;border-radius:0 6px 6px 0}
+.side nav a:hover{background:rgba(240,222,163,.10);color:var(--gold)}
+.side nav a.on{background:var(--btn-gold);color:var(--teal);border-left-color:var(--gold)}
+.side .me{border-top:1px solid rgba(240,222,163,.25);margin-top:auto;padding-top:14px}
+.panel,.stat,.img-card,.slot-day,table.list{border-color:var(--line);box-shadow:0 1px 2px rgba(6,57,56,.04)}
+.panel{border-top:3px solid var(--btn-gold)}
+.btn{background:var(--btn-gold);color:var(--teal);font-family:var(--sans);border:1px solid #C9B257}
+.btn:hover{background:#D7BE58}
+.btn.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}
+.btn.ghost:hover{background:var(--teal);color:var(--gold)}
+.btn.danger{background:#A63D32;color:#fff;border-color:#A63D32}
+.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--btn-gold);outline-offset:2px}
+input[type=text],input[type=email],input[type=url],input[type=number],input[type=date],input[type=password],input:not([type]),select,textarea{border-color:#D8CCAF;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{border-color:var(--teal)}
+input[readonly]{background:var(--cream)}
+input[type=checkbox],input[type=radio]{accent-color:var(--teal)}
+.help{background:var(--cream);border-left-color:var(--terra)}
+.hint{color:#55625F}
+.tabs a{border-color:var(--line);color:var(--teal);font-weight:500}
+.tabs a:hover{border-color:var(--btn-gold)}
+.tabs a.on{background:var(--teal);color:var(--gold);border-color:var(--teal)}
+table.list th{background:var(--teal);color:var(--gold);font-weight:600}
+table.list tr:nth-child(even) td{background:#FDFAF2}
+.stat{border-top:3px solid var(--btn-gold);color:#55625F}
+.stat:hover{border-color:var(--btn-gold)}
+.stat strong{font:600 2.1rem/1.1 var(--serif);color:var(--teal)}
+.rte{border-color:#D8CCAF}.rte-bar{background:var(--cream)}
+.rte-bar button.on{background:var(--teal);color:var(--gold)}
+.sl,.btn,.rte-bar button{font-family:var(--sans)}
+.sl.booked{background:var(--teal);border-color:var(--teal);color:var(--gold)}
+.sl.past{background:var(--cream);border-color:var(--line)}
+/* sign-in and first-time setup */
+body.bare{background:var(--teal) var(--dots) 0 0/22px 22px;color:#F3ECD6}
+.bare .main{margin:48px auto;padding:24px 18px}
+.bare .login-logo{height:auto;width:230px;max-width:80%;margin-bottom:22px}
+.bare h1{color:#fff}
+.bare .main>p,.bare .main>.hint{color:#F3ECD6}
+.bare .main>p a{color:var(--gold)}
+.bare .panel{color:var(--ink);box-shadow:0 12px 32px rgba(0,0,0,.25)}
+.bare .ok,.bare .err,.bare .help{color:var(--ink)}
+@media (max-width:800px){.side{border-right:0;border-bottom:1px solid rgba(240,222,163,.25)}.side .brand{flex-direction:row;align-items:center;justify-content:space-between}.side .brand img{width:150px}h1{font-size:1.8rem}}
