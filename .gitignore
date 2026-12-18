@@ -1,0 +1,6 @@
+/data/
+/.vercel/
+.env
+.env.*
+*.sqlite*
+.DS_Store

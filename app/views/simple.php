@@ -1,0 +1,1 @@
+<section class="section"><div class="wrap narrow"><h1><?= e($heading) ?></h1><p><?= e($text) ?></p><p><a class="btn btn-teal" href="/connect"><?= e(c('nav.connect')) ?></a> <a class="btn btn-outline" href="/">Home</a></p></div></section>

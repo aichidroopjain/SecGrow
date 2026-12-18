@@ -1,0 +1,1 @@
+<section class="section"><div class="wrap narrow"><h1>We will be back shortly</h1><p>This website is being updated. For any query, please email <a href="mailto:<?= e(s('email')) ?>"><?= e(s('email')) ?></a> or call <?= e(s('phone')) ?>.</p></div></section>
