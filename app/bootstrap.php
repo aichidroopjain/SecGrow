@@ -297,6 +297,7 @@ function image(string $slot, string $default): string
 
 require_once __DIR__ . '/icons.php';
 require_once __DIR__ . '/visits.php';
+require_once __DIR__ . '/dashboard_gfx.php';
 require_once __DIR__ . '/grievance.php';
 require_once __DIR__ . '/booking.php';
 require_once __DIR__ . '/isd.php';

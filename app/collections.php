@@ -125,7 +125,7 @@ return [
       'updated_label' => ['"Last updated" date (blank hides it)', 'text'],
       'meta_desc' => ['Meta description', 'textarea'],
       'in_footer' => ['Link in footer', 'checkbox'],
-      'footer_group' => ['Footer column', 'select', ['legal' => 'Help and legal', 'learn' => 'Learn', 'explore' => 'Explore']],
+      'footer_group' => ['Footer column', 'select', ['legal' => 'Legal & compliance', 'learn' => 'Learn', 'explore' => 'Explore']],
       'visible' => ['Published', 'checkbox'],
       'sort' => ['Order', 'number'],
     ]],

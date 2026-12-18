@@ -125,24 +125,49 @@ if ($route === '/') {
         'Website address updated in AMFI records after launch',
     ];
     admin_page('Dashboard', function () use ($counts, $new, $checks, $todo) { ?>
-        <div class="stats">
-          <?php foreach ($counts as $k => $n): ?><a class="stat" href="/admin/c/<?= $k ?>"><strong><?= $n ?></strong><?= e(schema('collections')[$k]['label']) ?></a><?php endforeach ?>
-          <a class="stat" href="/admin/enquiries"><strong><?= (int)row("SELECT COUNT(*) n FROM enquiries WHERE status='new'")['n'] ?></strong>New enquiries</a>
-          <?php $go = rows("SELECT due FROM grievances WHERE status IN ('Received', 'In progress', 'Waiting for client')"); $gl = count(array_filter($go, fn($r) => $r['due'] < date('Y-m-d'))); ?>
-          <a class="stat" href="/admin/grievances"><strong><?= count($go) ?></strong>Open grievances<?= $gl ? ' <span class="no">(' . $gl . ' overdue)</span>' : '' ?></a>
+        <?php
+        $col = schema('collections');
+        $go = rows("SELECT due FROM grievances WHERE status IN ('Received', 'In progress', 'Waiting for client')");
+        $gl = count(array_filter($go, fn($r) => $r['due'] < date('Y-m-d')));
+        $eq = array_column(rows('SELECT status, COUNT(*) n FROM enquiries GROUP BY status'), 'n', 'status');
+        $gq = array_column(rows('SELECT status, COUNT(*) n FROM grievances GROUP BY status'), 'n', 'status');
+        $v = visit_totals();
+        $days = rows('SELECT day, n FROM visits ORDER BY day DESC LIMIT 14');
+        ?>
+        <div class="dg-two flows">
+          <section class="panel dg-panel"><h2>Enquiries: where they stand</h2>
+            <?php dash_flow(['New' => (int)($eq['new'] ?? 0), 'Responded' => (int)($eq['responded'] ?? 0), 'Closed' => (int)($eq['closed'] ?? 0)], 'Enquiries by stage'); ?>
+            <p class="hint"><?= (int)($eq['cancelled'] ?? 0) ?> cancelled. <a href="/admin/enquiries">Open Enquiries</a></p></section>
+          <section class="panel dg-panel"><h2>Grievances: where they stand</h2>
+            <?php dash_flow(array_combine(GRIEVANCE_STATUSES, array_map(fn($st) => (int)($gq[$st] ?? 0), GRIEVANCE_STATUSES)), 'Grievances by stage'); ?>
+            <p class="hint"><?= count($go) ?> open<?= $gl ? ', <span class="no">' . $gl . ' overdue</span>' : ', none overdue' ?>. <a href="/admin/grievances">Open the Grievance register</a></p></section>
         </div>
-        <?php $v = visit_totals(); $days = rows('SELECT day, n FROM visits ORDER BY day DESC LIMIT 14'); ?>
         <h2>Website visitors</h2>
-        <div class="stats">
-          <div class="stat"><strong><?= fmt_in($v['today']) ?></strong>Today</div>
-          <div class="stat"><strong><?= fmt_in($v['week']) ?></strong>Last 7 days</div>
-          <div class="stat"><strong><?= fmt_in($v['month']) ?></strong>Last 30 days</div>
-          <div class="stat"><strong><?= fmt_in($v['total']) ?></strong>Total since counting began</div>
+        <div class="dg-two wide-left">
+          <section class="panel dg-panel"><?php dash_bars($days); ?></section>
+          <div class="stats dg-vstats">
+            <div class="stat"><strong><?= fmt_in($v['today']) ?></strong>Today</div>
+            <div class="stat"><strong><?= fmt_in($v['week']) ?></strong>Last 7 days</div>
+            <div class="stat"><strong><?= fmt_in($v['month']) ?></strong>Last 30 days</div>
+            <div class="stat"><strong><?= fmt_in($v['total']) ?></strong>Total since counting began</div>
+          </div>
         </div>
         <p class="hint">Each person is counted once a day. Search engines and other automatic programs are left out. No cookie is set and no personal data is kept. <?= s('visitor_count') === '1' ? '' : '<strong>Counting is switched off in Company and settings, Site switches.</strong>' ?></p>
         <?php if ($days): ?><details class="panel"><summary>Day-by-day count (latest 14 days)</summary><table class="list"><thead><tr><th>Day</th><th>Visitors</th></tr></thead><tbody><?php foreach ($days as $d): ?><tr><td><?= e(date('D, j M Y', strtotime($d['day']))) ?></td><td><?= fmt_in((int)$d['n']) ?></td></tr><?php endforeach ?></tbody></table></details><?php endif ?>
+        <h2>Website content</h2>
+        <?php dash_tiles([
+            ['articles', $counts['articles'], 'SECGROWnomics articles', '/admin/c/articles'],
+            ['social_posts', (int)row('SELECT COUNT(*) n FROM social_posts')['n'], 'Social media updates', '/admin/c/social_posts'],
+            ['tools', (int)row('SELECT COUNT(*) n FROM tools WHERE enabled = 1')['n'], 'Calculators switched on', '/admin/c/tools'],
+            ['products', $counts['products'], $col['products']['label'], '/admin/c/products'],
+            ['faqs', $counts['faqs'], $col['faqs']['label'], '/admin/c/faqs'],
+            ['pages', $counts['pages'], $col['pages']['label'], '/admin/c/pages'],
+            ['people', $counts['people'], $col['people']['label'], '/admin/c/people'],
+            ['amcs', (int)row("SELECT COUNT(*) n FROM amcs WHERE file IS NOT NULL AND file != ''")['n'], 'Commission files uploaded', '/admin/commission'],
+        ]); ?>
         <?php if ($new): ?><h2>Latest enquiries</h2><table class="list"><?php foreach ($new as $q): ?><tr><td><?= e($q['created']) ?></td><td><?= e($q['name']) ?></td><td><?= e($q['topic']) ?></td><td><?= e($q['phone'] ?: $q['contact']) ?></td><td><?= e(!empty($q['pref_date']) ? date('D, j M', strtotime($q['pref_date'])) . ', ' . slot_label($q['pref_time']) : 'No preferred time') ?></td></tr><?php endforeach ?></table><?php endif ?>
         <h2>Before launch</h2>
+        <?php dash_ring(count(array_intersect(array_map('strval', array_keys($todo)), array_map('strval', $checks))), count($todo), 'launch checks done'); ?>
         <p class="help">From the "To confirm before launch" list in the page-content deck. Tick items as they are done.</p>
         <form method="post" class="panel"><?= csrf_field() ?>
           <?php foreach ($todo as $i => $t): ?><label class="chk"><input type="checkbox" name="chk[<?= $i ?>]" <?= in_array((string)$i, array_map('strval', $checks), true) ? 'checked' : '' ?>> <?= e($t) ?></label><?php endforeach ?>
@@ -782,7 +807,7 @@ function admin_page(string $title, callable $body, bool $nav = true): void
     $placed = array_merge(...array_values(array_map('array_keys', $menu)));
     foreach ($col as $k => $def) if (!in_array($c($k), $placed, true)) $menu['Other'][$c($k)] = $def['label'];
     ?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-    <title><?= e($title) ?> · Admin · <?= e(s('brand_name')) ?></title><link rel="icon" href="/assets/img/favicon.png"><link rel="stylesheet" href="/assets/css/admin.css?v=15"></head>
+    <title><?= e($title) ?> · Admin · <?= e(s('brand_name')) ?></title><link rel="icon" href="/assets/img/favicon.png"><link rel="stylesheet" href="/assets/css/admin.css?v=16"></head>
     <body class="<?= $nav ? 'has-nav' : 'bare' ?>">
     <?php if ($nav): ?>
     <aside class="side"><a class="brand" href="/admin"><img src="<?= e(image('logo_header', '/assets/img/logo-header-gold.png')) ?>" alt="<?= e(s('brand_name')) ?>"><span>Website admin</span></a>
