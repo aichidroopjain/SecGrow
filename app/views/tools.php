@@ -12,14 +12,14 @@
     <?php if (!$tool): ?>
       <div class="cards three">
         <?php foreach ($all as $t): ?>
-          <a class="card tool-card" href="/secgrownomics/tools/<?= e($t['slug']) ?>"><h2 class="h3"><?= e($t['name']) ?></h2><p><?= e($t['question']) ?></p><span class="tag"><?= e($t['common_name']) ?></span></a>
+          <a class="card tool-card" href="/secgrownomics/tools/<?= e($t['slug']) ?>"><?= tool_icon($t) ?><h2 class="h3"><?= e($t['name']) ?></h2><p><?= e($t['question']) ?></p><span class="tag"><?= e($t['common_name']) ?></span></a>
         <?php endforeach ?>
       </div>
       <p class="small-note"><?= e(c('tools.disclaimer')) ?></p>
     <?php else: ?>
       <nav class="tool-nav" aria-label="Tools">
         <?php foreach ($all as $t): ?>
-          <a href="/secgrownomics/tools/<?= e($t['slug']) ?>"<?= $t['slug'] === $tool['slug'] ? ' aria-current="page"' : '' ?>><strong><?= e($t['name']) ?></strong><span><?= e($t['question']) ?></span></a>
+          <a href="/secgrownomics/tools/<?= e($t['slug']) ?>"<?= $t['slug'] === $tool['slug'] ? ' aria-current="page"' : '' ?>><?= tool_icon($t, 'sm') ?><strong><?= e($t['name']) ?></strong><span><?= e($t['question']) ?></span></a>
         <?php endforeach ?>
       </nav>
       <div class="card tool" id="tool"
@@ -27,7 +27,7 @@
            data-rate="<?= e((string)(float)$tool['default_rate']) ?>"
            data-max="<?= e((string)(float)$tool['max_rate']) ?>"
            data-inflation="<?= e((string)(float)$tool['default_inflation']) ?>">
-        <h1 class="h2"><?= e($tool['name']) ?></h1>
+        <div class="tool-head"><?= tool_icon($tool, 'lg') ?><h1 class="h2"><?= e($tool['name']) ?></h1></div>
         <p class="common"><?= e($tool['common_name']) ?></p>
         <p><?= e($tool['intro']) ?></p>
         <div class="tool-grid">

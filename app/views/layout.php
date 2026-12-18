@@ -41,7 +41,7 @@ function page(string $view, array $vars = []): void
 <meta property="og:image" content="<?= e(str_starts_with($og, 'http') ? $og : $site . $og) ?>">
 <link rel="icon" type="image/png" href="<?= e(image('favicon', '/assets/img/favicon.png')) ?>">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/css/site.css?v=13">
+<link rel="stylesheet" href="/assets/css/site.css?v=14">
 <meta name="theme-color" content="<?= e(s('color_teal')) ?>">
 <style>:root{--teal:<?= e(s('color_teal')) ?>;--gold:<?= e(s('color_gold')) ?>;--btn-gold:<?= e(s('color_button')) ?>;--terra:<?= e(s('color_terra')) ?>;--ivory:<?= e(s('color_ivory')) ?>;--ink:<?= e(s('color_ink')) ?>}</style>
 </head>

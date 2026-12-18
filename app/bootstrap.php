@@ -6,7 +6,7 @@ define('DATA_DIR', ROOT . '/data');
 define('SOP_PAGE_BODY', '<p>{distributor_disclosure} The steps on this page are part of our distribution service. They are not a separate, paid advisory or planning service.</p>
 <p>Each section below sets out why the step exists, who is responsible, the steps we follow, our timelines, the records we keep and what we do not do. Questions about this procedure: <a href="mailto:{email}">{email}</a> · {phone}. Complaints: see <a href="/grievance-redressal">Grievance Redressal</a>.</p>');
 define('ON_VERCEL', getenv('VERCEL') !== false && getenv('VERCEL') !== '');
-define('SCHEMA_VERSION', '7');
+define('SCHEMA_VERSION', '8');
 
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
@@ -101,6 +101,9 @@ function migrate(PDO $pdo): void
     // version 4: sign-in sessions and uploaded files are kept in the database, so the site runs on hosts without a writable disk (Vercel)
     $pdo->exec('CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, data TEXT, at INTEGER)');
     $pdo->exec('CREATE TABLE IF NOT EXISTS files (path TEXT PRIMARY KEY, mime TEXT, data TEXT, size INTEGER, created TEXT)');
+    // version 8: an icon for each Time and Value tool. Empty means the icon that goes with the tool.
+    if (is_pg()) $pdo->exec("ALTER TABLE tools ADD COLUMN IF NOT EXISTS icon TEXT DEFAULT ''");
+    else { try { $pdo->exec("ALTER TABLE tools ADD COLUMN icon TEXT DEFAULT ''"); } catch (PDOException $e) { /* already there */ } }
     // version 7: colours from the page-content deck v33. Saved colours that still hold the earlier defaults are cleared so the new ones apply.
     $old = ['set:color_teal' => '#1F5752', 'set:color_gold' => '#EED6A5', 'set:color_ivory' => '#FAF6EE', 'set:color_ink' => '#1E2B2A'];
     $del = $pdo->prepare('DELETE FROM kv WHERE k = ? AND UPPER(v) = ?');
@@ -274,6 +277,7 @@ function image(string $slot, string $default): string
     return $p !== '' ? $p : $default;
 }
 
+require_once __DIR__ . '/icons.php';
 require_once __DIR__ . '/booking.php';
 require_once __DIR__ . '/isd.php';
 require_once __DIR__ . '/mail.php';

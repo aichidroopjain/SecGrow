@@ -45,6 +45,7 @@ return [
       'name' => ['Tool name (heading)', 'text'],
       'common_name' => ['Line under the name', 'text'],
       'question' => ['Short question (on the tools list)', 'text'],
+      'icon' => ['Icon shown with this tool', 'select', ['' => 'Standard icon for this tool'] + array_map(fn($i) => $i[0], tool_icon_set())],
       'intro' => ['Opening sentence explaining the common term', 'textarea'],
       'slug' => ['Address', 'text', null, 'readonly'],
       'default_rate' => ['Default assumed annual rate (%)', 'number'],

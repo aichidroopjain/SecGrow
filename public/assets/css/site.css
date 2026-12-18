@@ -441,3 +441,23 @@ main .section h1::after{content:"";display:block;width:150px;height:14px;margin-
 }
 @media print{.eyebrow::before,.eyebrow::after,main .section h1::after{display:none}}
 .teaser .eyebrow::after,.card .eyebrow::after{display:none}
+
+/* Icons for the Time and Value tools */
+.t-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;width:52px;height:52px;border-radius:12px;background:var(--teal);color:var(--gold);box-shadow:inset 0 0 0 1px rgba(240,222,163,.35)}
+.t-icon svg{width:26px;height:26px;display:block}
+.tool-card{display:block;text-decoration:none;color:inherit;transition:border-color .15s,box-shadow .15s,transform .15s}
+.tool-card .t-icon{margin-bottom:14px}
+.tool-card:hover,.tool-card:focus-visible{border-color:var(--btn-gold);box-shadow:0 6px 18px rgba(6,57,56,.10);transform:translateY(-2px)}
+.t-icon.sm{width:36px;height:36px;border-radius:9px}
+.t-icon.sm svg{width:19px;height:19px}
+.tool-nav a{display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:12px;align-items:center}
+.tool-nav a .t-icon{grid-row:1 / span 2;color:var(--gold);font-size:1rem}
+.tool-nav a strong,.tool-nav a span:not(.t-icon){grid-column:2}
+.t-icon.lg{width:60px;height:60px;border-radius:14px}
+.t-icon.lg svg{width:30px;height:30px}
+.tool-head{display:flex;align-items:center;gap:16px;margin-bottom:.4em}
+.tool-head h1{margin:0}
+.tool .tool-head+.common{margin-top:0}
+@media (max-width:560px){.t-icon.lg{width:48px;height:48px}.t-icon.lg svg{width:24px;height:24px}.tool-head{gap:12px}}
+@media (prefers-reduced-motion:reduce){.tool-card{transition:none}.tool-card:hover{transform:none}}
+@media print{.t-icon{background:none;color:#063938;box-shadow:inset 0 0 0 1px #063938}}
