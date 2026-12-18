@@ -85,7 +85,6 @@ function page(string $view, array $vars = []): void
           <li><?= $ic('<path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>') ?><span><span class="ft-k">Registered Office</span><?= e(s('address')) ?></span></li>
           <li><?= $ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>') ?><span><span class="ft-k">Email</span><a href="mailto:<?= e(s('email')) ?>"><?= e(s('email')) ?></a></span></li>
           <li><?= $ic('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>') ?><span><span class="ft-k">Mobile</span><a href="tel:<?= e(preg_replace('/[^0-9+]/', '', s('phone'))) ?>"><?= e(s('phone')) ?></a></span></li>
-          <li><?= $ic('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>') ?><span><span class="ft-k">Website</span><a href="<?= e(s('website_main')) ?>" target="_blank" rel="noopener"><?= e(preg_replace('#^https?://#', '', s('website_main'))) ?></a></span></li>
         </ul>
       </div>
       <nav class="ft-col" aria-label="Explore"><h3>Explore</h3><ul>
