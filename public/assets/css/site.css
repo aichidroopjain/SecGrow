@@ -502,3 +502,11 @@ main .section h1::after{content:"";display:block;width:150px;height:14px;margin-
 .f-copy p{margin:0}
 .f-copy .f-visitors{margin-top:6px;font-size:.8rem;letter-spacing:.06em;opacity:.9}
 .f-visitors strong{color:var(--gold);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.08em}
+
+/* Online grievance form */
+.griev-form{margin-top:32px;border-top:3px solid var(--btn-gold);scroll-margin-top:96px}
+.griev-form h2{margin-top:0}
+.griev-form .phone-field{margin-bottom:16px}
+.griev-form .hint{display:block;font-weight:400;font-size:.82rem;color:var(--muted);margin-top:6px}
+.griev-ref{background:var(--cream);border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:.9rem}
+.griev-ref strong{display:block;font:600 1.5rem var(--sans);color:var(--teal);letter-spacing:.04em;margin-top:2px;overflow-wrap:anywhere}

@@ -36,6 +36,7 @@ return [
   ]],
 
   'grievance' => ['label' => 'Grievance officer', 'fields' => [
+    'griev_form' => ['Show the online grievance form on the Grievance Redressal page', 'checkbox', '1'],
     'griev_name' => ['Grievance officer', 'text', 'Sujith Nair, Director'],
     'griev_email' => ['Grievance email', 'email', 'grievance@secgrow.com'],
     'griev_phone' => ['Grievance phone', 'text', '+91 96381 88899'],

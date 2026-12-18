@@ -128,6 +128,8 @@ if ($route === '/') {
         <div class="stats">
           <?php foreach ($counts as $k => $n): ?><a class="stat" href="/admin/c/<?= $k ?>"><strong><?= $n ?></strong><?= e(schema('collections')[$k]['label']) ?></a><?php endforeach ?>
           <a class="stat" href="/admin/enquiries"><strong><?= (int)row("SELECT COUNT(*) n FROM enquiries WHERE status='new'")['n'] ?></strong>New enquiries</a>
+          <?php $go = rows("SELECT due FROM grievances WHERE status IN ('Received', 'In progress', 'Waiting for client')"); $gl = count(array_filter($go, fn($r) => $r['due'] < date('Y-m-d'))); ?>
+          <a class="stat" href="/admin/grievances"><strong><?= count($go) ?></strong>Open grievances<?= $gl ? ' <span class="no">(' . $gl . ' overdue)</span>' : '' ?></a>
         </div>
         <?php $v = visit_totals(); $days = rows('SELECT day, n FROM visits ORDER BY day DESC LIMIT 14'); ?>
         <h2>Website visitors</h2>
@@ -446,6 +448,101 @@ if ($route === '/images') {
     exit;
 }
 
+if ($route === '/grievances') {
+    $id = (int)($_GET['id'] ?? 0);
+    if ($post) {
+        $id = (int)($_POST['id'] ?? 0);
+        $g = row('SELECT * FROM grievances WHERE id = ?', [$id]);
+        if (!$g) redirect('/admin/grievances');
+        $status = in_array($_POST['status'] ?? '', GRIEVANCE_STATUSES, true) ? (string)$_POST['status'] : $g['status'];
+        $note = trim((string)($_POST['note'] ?? ''));
+        $mail = !empty($_POST['email_client']);
+        if ($note === '' && $status === $g['status']) { flash('Nothing was changed. Choose a new status or write a note.', 'err'); redirect("/admin/grievances?id=$id"); }
+        if ($mail && $note === '') { flash('Please write the note that should go to the client.', 'err'); redirect("/admin/grievances?id=$id"); }
+        $closed = in_array($status, GRIEVANCE_OPEN, true) ? '' : ($g['closed_at'] ?: date('Y-m-d H:i:s'));
+        db()->prepare('UPDATE grievances SET status = ?, updated = ?, closed_at = ? WHERE id = ?')->execute([$status, date('Y-m-d H:i:s'), $closed, $id]);
+        $sent = false;
+        if ($mail) {
+            $g['status'] = $status;
+            $vars = grievance_vars($g, ['note' => $note]);
+            $sent = send_mail($g['email'], tokens_plain(c('email.griev_update_subject'), $vars), tokens_plain(c('email.griev_update_body'), $vars), null, s('griev_email'));
+        }
+        grievance_note($id, (string)($_SESSION['admin_name'] ?? 'Admin'), $status, $note !== '' ? $note : 'Status changed.', $sent);
+        flash($mail ? ($sent ? 'Saved, and the update was emailed to the client.' : 'Saved, but the email could not be sent. ' . (kv_all()['mail_last_error'] ?? '')) : 'Saved.', ($mail && !$sent) ? 'err' : 'ok');
+        redirect("/admin/grievances?id=$id");
+    }
+    if (isset($_GET['csv'])) {
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="grievance-register-' . date('Y-m-d') . '.csv"');
+        $out = fopen('php://output', 'w');
+        fwrite($out, "\xEF\xBB\xBF");
+        fputcsv($out, ['Reference', 'Received (India time)', 'Name', 'Mobile', 'Email', 'Folio or account number', 'About', 'Details', 'Status', 'Reply due by', 'Resolved or closed on', 'Days taken', 'History']);
+        foreach (rows('SELECT * FROM grievances ORDER BY id DESC') as $r) {
+            $hist = array_map(fn($n) => $n['at'] . ' ' . $n['by_name'] . ' [' . $n['status'] . '] ' . $n['note'] . ($n['emailed'] ? ' (emailed to client)' : ''), rows('SELECT * FROM grievance_notes WHERE grievance_id = ? ORDER BY id', [$r['id']]));
+            $days = $r['closed_at'] ? (string)max(0, (int)floor((strtotime($r['closed_at']) - strtotime($r['created'])) / 86400)) : '';
+            fputcsv($out, [$r['ref'], $r['created'], $r['name'], $r['phone'], $r['email'], $r['folio'], $r['category'], $r['details'], $r['status'], $r['due'], $r['closed_at'], $days, implode("\n", $hist)]);
+        }
+        exit;
+    }
+    if ($id && ($g = row('SELECT * FROM grievances WHERE id = ?', [$id]))) {
+        $notes = rows('SELECT * FROM grievance_notes WHERE grievance_id = ? ORDER BY id DESC', [$id]);
+        admin_page('Grievance ' . $g['ref'], function () use ($g, $notes) { [$due, $late] = grievance_due_label($g); ?>
+            <p><a href="/admin/grievances">← Grievance register</a></p>
+            <div class="two-col">
+              <div class="panel"><h2>Details</h2>
+                <dl class="facts">
+                  <dt>Status</dt><dd><span class="pill <?= in_array($g['status'], GRIEVANCE_OPEN, true) ? 'open' : 'done' ?>"><?= e($g['status']) ?></span></dd>
+                  <dt>Received</dt><dd><?= e(date('j M Y, g:i A', strtotime($g['created']))) ?></dd>
+                  <dt>Reply due by</dt><dd><?= e(date('j M Y', strtotime($g['due']))) ?><?php if ($due): ?> <span class="<?= $late ? 'no' : 'yes' ?>">(<?= e($due) ?>)</span><?php endif ?></dd>
+                  <?php if ($g['closed_at']): ?><dt>Resolved or closed</dt><dd><?= e(date('j M Y, g:i A', strtotime($g['closed_at']))) ?></dd><?php endif ?>
+                  <dt>Name</dt><dd><?= e($g['name']) ?></dd>
+                  <dt>Mobile</dt><dd><?= e($g['phone']) ?></dd>
+                  <dt>Email</dt><dd><a href="mailto:<?= e($g['email']) ?>"><?= e($g['email']) ?></a></dd>
+                  <dt>Folio or account number</dt><dd><?= e($g['folio'] !== '' ? $g['folio'] : 'Not given') ?></dd>
+                  <dt>About</dt><dd><?= e($g['category']) ?></dd>
+                </dl>
+                <h2>What the client wrote</h2><p class="quote"><?= nl2br(e($g['details'])) ?></p>
+              </div>
+              <form method="post" class="panel"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$g['id'] ?>"><h2>Record an action</h2>
+                <label>Status<select name="status"><?php foreach (GRIEVANCE_STATUSES as $st): ?><option<?= $g['status'] === $st ? ' selected' : '' ?>><?= e($st) ?></option><?php endforeach ?></select></label>
+                <label>Note: what was done, or the reply to the client<textarea name="note" rows="7" maxlength="4000"></textarea></label>
+                <label class="chk"><input type="checkbox" name="email_client" value="1"> Email this note and the status to the client (<?= e($g['email']) ?>)</label>
+                <p class="hint">Every action is added to the history below with your name and the time. Entries cannot be edited or deleted.</p>
+                <button class="btn">Save</button></form>
+            </div>
+            <h2>History</h2>
+            <table class="list"><thead><tr><th>Date and time</th><th>By</th><th>Status</th><th>Note</th><th>Emailed to client</th></tr></thead><tbody>
+            <?php foreach ($notes as $n): ?><tr><td><?= e(date('j M Y, g:i A', strtotime($n['at']))) ?></td><td><?= e($n['by_name']) ?></td><td><?= e($n['status']) ?></td><td class="msg"><?= nl2br(e($n['note'])) ?></td><td><?= $n['emailed'] ? '<span class="yes">Yes</span>' : 'No' ?></td></tr><?php endforeach ?>
+            </tbody></table>
+        <?php });
+        exit;
+    }
+    $all = rows('SELECT * FROM grievances ORDER BY id DESC LIMIT 1000');
+    $is_open = fn($r) => in_array($r['status'], GRIEVANCE_OPEN, true);
+    $views = [
+        'open' => ['Open', array_filter($all, $is_open)],
+        'overdue' => ['Overdue', array_filter($all, fn($r) => $is_open($r) && $r['due'] < date('Y-m-d'))],
+        'done' => ['Resolved and closed', array_filter($all, fn($r) => !$is_open($r))],
+        'all' => ['All', $all],
+    ];
+    $view = isset($views[$_GET['v'] ?? '']) ? $_GET['v'] : 'open';
+    admin_page('Grievance register', function () use ($views, $view) { $list = $views[$view][1]; ?>
+        <p class="help">Every grievance sent through the website form is listed here with its reference number. The client gets an acknowledgement by email at once. Open a grievance to change its status, record what was done and email the client. Reply due dates use the "aim to resolve" days set in Company and settings, Grievance officer (now <?= e(s('griev_resolve_days')) ?> days). Grievances cannot be deleted, so the register stays complete.</p>
+        <p><a class="btn ghost" href="/admin/grievances?csv=1">Download the full register (CSV)</a></p>
+        <nav class="tabs" aria-label="Show"><?php foreach ($views as $k => [$label, $rows]): ?><a href="/admin/grievances?v=<?= $k ?>"<?= $k === $view ? ' class="on" aria-current="true"' : '' ?>><?= e($label) ?> (<?= count($rows) ?>)</a><?php endforeach ?></nav>
+        <?php if (!$list): ?><p>No grievances in this list.</p><?php else: ?>
+        <table class="list"><thead><tr><th>Reference</th><th>Received</th><th>Name and contact</th><th>About</th><th>Status</th><th>Reply due</th><th></th></tr></thead><tbody>
+        <?php foreach ($list as $r): [$due, $late] = grievance_due_label($r); ?><tr>
+          <td><a href="/admin/grievances?id=<?= (int)$r['id'] ?>"><strong><?= e($r['ref']) ?></strong></a></td><td><?= e(date('j M Y', strtotime($r['created']))) ?></td>
+          <td><?= e($r['name']) ?><br><?= e($r['phone']) ?><br><?= e($r['email']) ?></td><td><?= e($r['category']) ?></td>
+          <td><span class="pill <?= in_array($r['status'], GRIEVANCE_OPEN, true) ? 'open' : 'done' ?>"><?= e($r['status']) ?></span></td>
+          <td><?= e(date('j M Y', strtotime($r['due']))) ?><?php if ($due): ?><br><span class="<?= $late ? 'no' : 'yes' ?>"><?= e($due) ?></span><?php endif ?></td>
+          <td><a href="/admin/grievances?id=<?= (int)$r['id'] ?>">Open</a></td></tr><?php endforeach ?>
+        </tbody></table><?php endif ?>
+    <?php });
+    exit;
+}
+
 if ($route === '/enquiries') {
     $statuses = ['new', 'responded', 'closed', 'cancelled'];
     if ($post) {
@@ -543,7 +640,7 @@ if ($route === '/users') {
 if ($route === '/backup') {
     // One JSON file with every table except sign-in sessions. Uploaded files are included.
     $out = ['made' => date('c'), 'schema' => SCHEMA_VERSION, 'tables' => []];
-    foreach (['kv', 'admins', 'products', 'articles', 'tools', 'people', 'faqs', 'resources', 'pages', 'enquiries', 'images', 'amcs', 'slot_blocks', 'sops', 'social_posts', 'visits', 'admin_logins', 'files'] as $t) $out['tables'][$t] = rows("SELECT * FROM $t");
+    foreach (['kv', 'admins', 'products', 'articles', 'tools', 'people', 'faqs', 'resources', 'pages', 'enquiries', 'images', 'amcs', 'slot_blocks', 'sops', 'social_posts', 'visits', 'admin_logins', 'grievances', 'grievance_notes', 'files'] as $t) $out['tables'][$t] = rows("SELECT * FROM $t");
     header('Content-Type: application/json');
     header('Content-Disposition: attachment; filename="secgrow-wealth-backup-' . date('Y-m-d') . '.json"');
     echo json_encode($out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
@@ -679,13 +776,13 @@ function admin_page(string $title, callable $body, bool $nav = true): void
         'Website pages' => ['/admin/content' => 'Page text', $c('products') => $col['products']['label'], $c('faqs') => $col['faqs']['label'], $c('resources') => $col['resources']['label']],
         'SECGROWnomics' => [$c('articles') => 'Articles', $c('social_posts') => $col['social_posts']['label'], $c('tools') => $col['tools']['label']],
         'Compliance' => [$c('pages') => $col['pages']['label'], $c('sops') => $col['sops']['label'], '/admin/commission' => 'Commission files (AMC)'],
-        'Enquiries and calls' => ['/admin/enquiries' => 'Enquiries', '/admin/slots' => 'Call slots'],
+        'Enquiries, grievances and calls' => ['/admin/enquiries' => 'Enquiries', '/admin/grievances' => 'Grievance register', '/admin/slots' => 'Call slots'],
         'Access and records' => ['/admin/users' => 'Administrators and sign-in record', '/admin/backup' => 'Download backup'],
     ];
     $placed = array_merge(...array_values(array_map('array_keys', $menu)));
     foreach ($col as $k => $def) if (!in_array($c($k), $placed, true)) $menu['Other'][$c($k)] = $def['label'];
     ?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-    <title><?= e($title) ?> · Admin · <?= e(s('brand_name')) ?></title><link rel="icon" href="/assets/img/favicon.png"><link rel="stylesheet" href="/assets/css/admin.css?v=14"></head>
+    <title><?= e($title) ?> · Admin · <?= e(s('brand_name')) ?></title><link rel="icon" href="/assets/img/favicon.png"><link rel="stylesheet" href="/assets/css/admin.css?v=15"></head>
     <body class="<?= $nav ? 'has-nav' : 'bare' ?>">
     <?php if ($nav): ?>
     <aside class="side"><a class="brand" href="/admin"><img src="<?= e(image('logo_header', '/assets/img/logo-header-gold.png')) ?>" alt="<?= e(s('brand_name')) ?>"><span>Website admin</span></a>

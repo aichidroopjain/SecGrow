@@ -180,3 +180,12 @@ table.list+details.trail-more{margin-top:14px}
   .nav-toggle:checked~.me{display:block}
   .side .brand{margin-bottom:10px;padding-bottom:10px}
 }
+
+/* Grievance register */
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:.78rem;font-weight:600;white-space:nowrap}
+.pill.open{background:#FFF3D6;color:#6B4E00;border:1px solid #E1CA6D}
+.pill.done{background:#E3F1EA;color:#1F5B39;border:1px solid #7DBB98}
+.facts{display:grid;grid-template-columns:minmax(120px,38%) minmax(0,1fr);gap:8px 14px;margin:0 0 18px;font-size:.92rem}
+.facts dt{font-weight:600;color:#55625F}.facts dd{margin:0;overflow-wrap:anywhere}
+.quote{background:var(--cream);border-left:3px solid var(--btn-gold);padding:12px 14px;border-radius:4px;margin:0;overflow-wrap:anywhere}
+@media (max-width:480px){.facts{grid-template-columns:minmax(0,1fr);gap:2px 0}.facts dd{margin-bottom:8px}}

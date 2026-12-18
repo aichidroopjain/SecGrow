@@ -22,7 +22,7 @@ if ($path === '/hit') {
 
 // A session is needed only for the admin panel, the enquiry form and visitors who already have one
 $is_admin_path = ($path === '/admin' || str_starts_with($path, '/admin/'));
-$has_session = $is_admin_path || $path === '/connect' || isset($_COOKIE['sgw']);
+$has_session = $is_admin_path || $path === '/connect' || $path === '/grievance-redressal' || isset($_COOKIE['sgw']);
 if ($has_session) start_session();
 
 if (s('force_https') === '1' && !is_https()) {
@@ -107,7 +107,8 @@ switch (true) {
     default:
         $p = row('SELECT * FROM pages WHERE slug = ?', [ltrim($path, '/')]);
         if ($p && ($p['visible'] || is_admin())) {
-            page('policy', ['title' => $p['title'] . ' · ' . s('brand_name'), 'desc' => $p['meta_desc'], 'p' => $p]);
+            $gv = ($p['slug'] === 'grievance-redressal' && s('griev_form') === '1') ? grievance_submit() : null;
+            page('policy', ['title' => $p['title'] . ' · ' . s('brand_name'), 'desc' => $p['meta_desc'], 'p' => $p, 'gv' => $gv]);
         } else {
             not_found();
         }
