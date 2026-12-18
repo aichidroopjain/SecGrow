@@ -87,7 +87,7 @@ return [
 
   'site' => ['label' => 'Site switches', 'fields' => [
     'visitor_count' => ['Count visitors to the website (each person once a day; no cookie, no personal data kept)', 'checkbox', '1'],
-    'visitor_show' => ['Show the visitor count at the very bottom of the footer', 'checkbox', '1'],
+    'visitor_show' => ['Show the visitor count in the footer, below the copyright line', 'checkbox', '1'],
     'visitor_label' => ['Words before the visitor count', 'text', 'Visitors'],
     'site_url' => ['Site address (used in emails and sharing links)', 'url', 'https://wealth.secgrow.com'],
     'force_https' => ['Redirect all visitors to HTTPS (turn on once SSL is installed)', 'checkbox', '0'],

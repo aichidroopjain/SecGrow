@@ -499,5 +499,6 @@ main .section h1::after{content:"";display:block;width:150px;height:14px;margin-
 @media (max-width:820px){.f-explore{text-align:left}}
 
 /* Visitor count: the last line of the footer */
-.f-visitors{margin:14px 0 0;padding-top:12px;border-top:1px solid rgba(240,222,163,.18);text-align:center;font-size:.8rem;letter-spacing:.06em;opacity:.9}
+.f-copy p{margin:0}
+.f-copy .f-visitors{margin-top:6px;font-size:.8rem;letter-spacing:.06em;opacity:.9}
 .f-visitors strong{color:var(--gold);font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.08em}

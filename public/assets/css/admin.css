@@ -154,4 +154,5 @@ body.bare{background:var(--teal) var(--dots) 0 0/22px 22px;color:#F3ECD6}
 div.stat{cursor:default}
 details.panel summary{cursor:pointer;font-weight:600;color:var(--teal);min-height:32px}
 details.panel table.list{margin:12px 0 0}
+table.list+details.trail-more{margin-top:14px}
 .hint+details.panel{margin-top:14px}

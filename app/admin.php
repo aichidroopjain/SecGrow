@@ -523,13 +523,19 @@ if ($route === '/users') {
             <label>New password<input type="password" name="password" required minlength="10" autocomplete="new-password"></label><button class="btn">Change password</button></form>
         </div>
         <h2 id="trail">Sign-in record</h2>
-        <p class="help">Every sign-in, sign-out and failed attempt on this admin panel is recorded here with the date and time (India time), the internet address and the device. The record cannot be edited or deleted from the panel. Showing the latest <?= count($trail) ?> of <?= $trail_n ?>.
+        <p class="help">Every sign-in, sign-out and failed attempt on this admin panel is recorded here with the date and time (India time), the internet address and the device. The record cannot be edited or deleted from the panel. The latest <?= min(3, count($trail)) ?> of <?= $trail_n ?> are shown<?= count($trail) > 3 ? '; open "Earlier entries" below for the rest' : '' ?>.
           <?php if ($trail_n): ?><a href="/admin/users?trail=csv">Download the full record (CSV)</a><?php endif ?></p>
         <?php if (!$trail): ?><p>No sign-ins recorded yet. The record starts from today.</p><?php else: ?>
+        <?php // the latest three entries are always on view; the earlier ones open on request
+        $trail_table = function (array $rows) { ?>
         <table class="list"><thead><tr><th>Date and time</th><th>Name</th><th>Email</th><th>Event</th><th>Internet address</th><th>Browser and device</th></tr></thead><tbody>
-        <?php foreach ($trail as $r): $bad = !str_starts_with($r['result'], 'Signed'); ?><tr><td><?= e(date('j M Y, g:i:s A', strtotime($r['at']))) ?></td><td><?= e($r['name']) ?></td><td><?= e($r['email']) ?></td>
+        <?php foreach ($rows as $r): $bad = !str_starts_with($r['result'], 'Signed'); ?><tr><td><?= e(date('j M Y, g:i:s A', strtotime($r['at']))) ?></td><td><?= e($r['name']) ?></td><td><?= e($r['email']) ?></td>
           <td><span class="<?= $bad ? 'no' : 'yes' ?>"><?= e($r['result']) ?></span></td><td><?= e($r['ip']) ?></td><td><?= e(agent_label((string)$r['agent'])) ?></td></tr><?php endforeach ?>
-        </tbody></table><?php endif ?>
+        </tbody></table><?php };
+        $trail_table(array_slice($trail, 0, 3));
+        $older = array_slice($trail, 3);
+        if ($older): ?><details class="panel trail-more"><summary>Earlier entries (<?= count($older) ?><?= $trail_n > count($trail) ? ' of ' . ($trail_n - 3) . '; the full record is in the CSV' : '' ?>)</summary><?php $trail_table($older) ?></details><?php endif ?>
+        <?php endif ?>
     <?php });
     exit;
 }
@@ -675,7 +681,7 @@ function admin_page(string $title, callable $body, bool $nav = true): void
     $items['/admin/slots'] = 'Call slots';
     $items += ['/admin/enquiries' => 'Enquiries', '/admin/users' => 'Administrators', '/admin/backup' => 'Download backup'];
     ?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-    <title><?= e($title) ?> · Admin · <?= e(s('brand_name')) ?></title><link rel="icon" href="/assets/img/favicon.png"><link rel="stylesheet" href="/assets/css/admin.css?v=12"></head>
+    <title><?= e($title) ?> · Admin · <?= e(s('brand_name')) ?></title><link rel="icon" href="/assets/img/favicon.png"><link rel="stylesheet" href="/assets/css/admin.css?v=13"></head>
     <body class="<?= $nav ? 'has-nav' : 'bare' ?>">
     <?php if ($nav): ?>
     <aside class="side"><a class="brand" href="/admin"><img src="<?= e(image('logo_header', '/assets/img/logo-header-gold.png')) ?>" alt="<?= e(s('brand_name')) ?>"><span>Website admin</span></a>
