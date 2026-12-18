@@ -84,6 +84,7 @@ function page(string $view, array $vars = []): void
         <div><h3>Explore</h3><ul>
           <li><a href="/approach"><?= e(c('nav.approach')) ?></a></li><li><a href="/offerings"><?= e(c('nav.offerings')) ?></a></li><li><a href="/about"><?= e(c('nav.about')) ?></a></li>
           <?php foreach ($fp('explore') as $p): ?><li><a href="/<?= e($p['slug']) ?>"><?= e($p['title']) ?></a></li><?php endforeach ?>
+          <li><a href="/sitemap">Sitemap</a></li>
         </ul></div>
         <div><h3>Learn</h3><ul>
           <li><a href="/secgrownomics">SECGROWnomics</a></li><li><a href="/secgrownomics/tools">Time and Value tools</a></li><li><a href="/investor-resources">Investor Resources</a></li><li><a href="/faqs">FAQs</a></li>
@@ -92,7 +93,6 @@ function page(string $view, array $vars = []): void
         <div><h3>Help and legal</h3><ul>
           <li><a href="/connect"><?= e(c('nav.connect')) ?></a></li>
           <?php foreach ($fp('legal') as $p): ?><li><a href="/<?= e($p['slug']) ?>"><?= e($p['title']) ?></a></li><?php endforeach ?>
-          <li><a href="/sitemap">Sitemap</a></li>
         </ul></div>
       </div>
     </div>
