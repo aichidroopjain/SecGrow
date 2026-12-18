@@ -15,6 +15,8 @@ return [
     'phone' => ['Phone (as shown)', 'text', '+91 96381 88899'],
     'whatsapp' => ['WhatsApp number for click-to-chat (digits only, e.g. 919638188899; leave blank to hide)', 'text', ''],
     'website_main' => ['Main SECGROW® website', 'url', 'https://www.secgrow.com'],
+    'credit_text' => ['Footer credit line, shown below "Explore SECGROW®" (leave blank to hide)', 'text', 'Designed & Developed by The Excelist'],
+    'credit_url' => ['Footer credit: web address to link the line to (optional, https://...)', 'url', ''],
     'copyright' => ['Copyright line', 'text', '© {year} Secgrow Wealth Private Limited. SECGROW® is a registered trademark. All rights reserved.'],
   ]],
 
