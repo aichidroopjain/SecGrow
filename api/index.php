@@ -10,6 +10,16 @@ if (PHP_SAPI === 'cli-server' && $path !== '/' && is_file(ROOT . '/public' . $pa
 // Uploaded photographs and PDFs are served from the database
 if (str_starts_with($path, '/uploads/')) file_serve($path);
 
+// Visitor count: the page asks for this once per browser session. Nothing is stored about the person.
+if ($path === '/hit') {
+    header('Content-Type: application/json');
+    header('Cache-Control: no-store');
+    $site = (string)($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin');
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && $site === 'same-origin' && s('visitor_count') === '1') visit_hit();
+    echo json_encode(['total' => fmt_in(visit_total())]);
+    exit;
+}
+
 // A session is needed only for the admin panel, the enquiry form and visitors who already have one
 $is_admin_path = ($path === '/admin' || str_starts_with($path, '/admin/'));
 $has_session = $is_admin_path || $path === '/connect' || isset($_COOKIE['sgw']);

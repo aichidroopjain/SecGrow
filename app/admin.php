@@ -61,7 +61,9 @@ if ($route === '/login') {
     $tries = (int)row('SELECT COUNT(*) n FROM login_attempts WHERE ip = ?', [$ip])['n'];
     if ($post) {
         csrf_check();
+        $try_email = strtolower(trim((string)($_POST['email'] ?? '')));
         if ($tries >= 8) {
+            login_log($try_email, '', 'Blocked: too many attempts');
             $err = 'Too many attempts. Please wait 15 minutes and try again.';
         } else {
             $u = row('SELECT * FROM admins WHERE email = ?', [strtolower(trim((string)$_POST['email']))]);
@@ -71,6 +73,7 @@ if ($route === '/login') {
                 redirect('/admin');
             }
             db()->prepare('INSERT INTO login_attempts (ip, at) VALUES (?, ?)')->execute([$ip, time()]);
+            login_log($try_email, $u['name'] ?? '', $u ? 'Failed: wrong password' : 'Failed: unknown email');
             $err = 'Email or password is incorrect.';
         }
     }
@@ -85,7 +88,7 @@ if ($route === '/login') {
 }
 
 if (!is_admin()) redirect('/admin/login');
-if ($route === '/logout') { session_destroy(); redirect('/admin/login'); }
+if ($route === '/logout') { $me = row('SELECT email, name FROM admins WHERE id = ?', [(int)$_SESSION['admin_id']]); if ($me) login_log($me['email'], $me['name'], 'Signed out'); session_destroy(); redirect('/admin/login'); }
 if ($post) csrf_check();
 
 /* ---------- routes ---------- */
@@ -126,6 +129,16 @@ if ($route === '/') {
           <?php foreach ($counts as $k => $n): ?><a class="stat" href="/admin/c/<?= $k ?>"><strong><?= $n ?></strong><?= e(schema('collections')[$k]['label']) ?></a><?php endforeach ?>
           <a class="stat" href="/admin/enquiries"><strong><?= (int)row("SELECT COUNT(*) n FROM enquiries WHERE status='new'")['n'] ?></strong>New enquiries</a>
         </div>
+        <?php $v = visit_totals(); $days = rows('SELECT day, n FROM visits ORDER BY day DESC LIMIT 14'); ?>
+        <h2>Website visitors</h2>
+        <div class="stats">
+          <div class="stat"><strong><?= fmt_in($v['today']) ?></strong>Today</div>
+          <div class="stat"><strong><?= fmt_in($v['week']) ?></strong>Last 7 days</div>
+          <div class="stat"><strong><?= fmt_in($v['month']) ?></strong>Last 30 days</div>
+          <div class="stat"><strong><?= fmt_in($v['total']) ?></strong>Total since counting began</div>
+        </div>
+        <p class="hint">Each person is counted once a day. Search engines and other automatic programs are left out. No cookie is set and no personal data is kept. <?= s('visitor_count') === '1' ? '' : '<strong>Counting is switched off in Company and settings, Site switches.</strong>' ?></p>
+        <?php if ($days): ?><details class="panel"><summary>Day-by-day count (latest 14 days)</summary><table class="list"><thead><tr><th>Day</th><th>Visitors</th></tr></thead><tbody><?php foreach ($days as $d): ?><tr><td><?= e(date('D, j M Y', strtotime($d['day']))) ?></td><td><?= fmt_in((int)$d['n']) ?></td></tr><?php endforeach ?></tbody></table></details><?php endif ?>
         <?php if ($new): ?><h2>Latest enquiries</h2><table class="list"><?php foreach ($new as $q): ?><tr><td><?= e($q['created']) ?></td><td><?= e($q['name']) ?></td><td><?= e($q['topic']) ?></td><td><?= e($q['phone'] ?: $q['contact']) ?></td><td><?= e(!empty($q['pref_date']) ? date('D, j M', strtotime($q['pref_date'])) . ', ' . slot_label($q['pref_time']) : 'No preferred time') ?></td></tr><?php endforeach ?></table><?php endif ?>
         <h2>Before launch</h2>
         <p class="help">From the "To confirm before launch" list in the page-content deck. Tick items as they are done.</p>
@@ -483,8 +496,19 @@ if ($route === '/users') {
             if (!$err) { flash('Administrator added.'); redirect('/admin/users'); }
         }
     }
+    if (($_GET['trail'] ?? '') === 'csv') {
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="admin-sign-in-record-' . date('Y-m-d') . '.csv"');
+        $out = fopen('php://output', 'w');
+        fwrite($out, "\xEF\xBB\xBF");
+        fputcsv($out, ['Date and time (India)', 'Name', 'Email', 'Event', 'Internet address', 'Browser and device', 'Browser details']);
+        foreach (rows('SELECT * FROM admin_logins ORDER BY id DESC') as $r) fputcsv($out, [$r['at'], $r['name'], $r['email'], $r['result'], $r['ip'], agent_label((string)$r['agent']), $r['agent']]);
+        exit;
+    }
     $list = rows('SELECT id, name, email, created, last_login FROM admins ORDER BY id');
-    admin_page('Administrators', function () use ($list, $err) { ?>
+    $trail = rows('SELECT * FROM admin_logins ORDER BY id DESC LIMIT 100');
+    $trail_n = (int)row('SELECT COUNT(*) n FROM admin_logins')['n'];
+    admin_page('Administrators', function () use ($list, $err, $trail, $trail_n) { ?>
         <?php if ($err): ?><p class="err"><?= e($err) ?></p><?php endif ?>
         <p class="help">The deck asks for at least two administrators, with accounts in the company’s name.</p>
         <table class="list"><thead><tr><th>Name</th><th>Email</th><th>Created</th><th>Last sign-in</th><th></th></tr></thead><tbody>
@@ -498,6 +522,14 @@ if ($route === '/users') {
           <form method="post" class="panel"><?= csrf_field() ?><h2>Change my password</h2><input type="hidden" name="do" value="password">
             <label>New password<input type="password" name="password" required minlength="10" autocomplete="new-password"></label><button class="btn">Change password</button></form>
         </div>
+        <h2 id="trail">Sign-in record</h2>
+        <p class="help">Every sign-in, sign-out and failed attempt on this admin panel is recorded here with the date and time (India time), the internet address and the device. The record cannot be edited or deleted from the panel. Showing the latest <?= count($trail) ?> of <?= $trail_n ?>.
+          <?php if ($trail_n): ?><a href="/admin/users?trail=csv">Download the full record (CSV)</a><?php endif ?></p>
+        <?php if (!$trail): ?><p>No sign-ins recorded yet. The record starts from today.</p><?php else: ?>
+        <table class="list"><thead><tr><th>Date and time</th><th>Name</th><th>Email</th><th>Event</th><th>Internet address</th><th>Browser and device</th></tr></thead><tbody>
+        <?php foreach ($trail as $r): $bad = !str_starts_with($r['result'], 'Signed'); ?><tr><td><?= e(date('j M Y, g:i:s A', strtotime($r['at']))) ?></td><td><?= e($r['name']) ?></td><td><?= e($r['email']) ?></td>
+          <td><span class="<?= $bad ? 'no' : 'yes' ?>"><?= e($r['result']) ?></span></td><td><?= e($r['ip']) ?></td><td><?= e(agent_label((string)$r['agent'])) ?></td></tr><?php endforeach ?>
+        </tbody></table><?php endif ?>
     <?php });
     exit;
 }
@@ -505,7 +537,7 @@ if ($route === '/users') {
 if ($route === '/backup') {
     // One JSON file with every table except sign-in sessions. Uploaded files are included.
     $out = ['made' => date('c'), 'schema' => SCHEMA_VERSION, 'tables' => []];
-    foreach (['kv', 'admins', 'products', 'articles', 'tools', 'people', 'faqs', 'resources', 'pages', 'enquiries', 'images', 'amcs', 'slot_blocks', 'sops', 'social_posts', 'files'] as $t) $out['tables'][$t] = rows("SELECT * FROM $t");
+    foreach (['kv', 'admins', 'products', 'articles', 'tools', 'people', 'faqs', 'resources', 'pages', 'enquiries', 'images', 'amcs', 'slot_blocks', 'sops', 'social_posts', 'visits', 'admin_logins', 'files'] as $t) $out['tables'][$t] = rows("SELECT * FROM $t");
     header('Content-Type: application/json');
     header('Content-Disposition: attachment; filename="secgrow-wealth-backup-' . date('Y-m-d') . '.json"');
     echo json_encode($out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
@@ -523,6 +555,7 @@ function login_as(array $u): void
     $_SESSION['admin_id'] = (int)$u['id'];
     $_SESSION['admin_name'] = $u['name'];
     db()->prepare('UPDATE admins SET last_login = ? WHERE id = ?')->execute([date('Y-m-d H:i'), $u['id']]);
+    login_log((string)$u['email'], (string)$u['name'], 'Signed in');
 }
 
 function save_admin_from_post(?int $id): string
@@ -642,7 +675,7 @@ function admin_page(string $title, callable $body, bool $nav = true): void
     $items['/admin/slots'] = 'Call slots';
     $items += ['/admin/enquiries' => 'Enquiries', '/admin/users' => 'Administrators', '/admin/backup' => 'Download backup'];
     ?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-    <title><?= e($title) ?> · Admin · <?= e(s('brand_name')) ?></title><link rel="icon" href="/assets/img/favicon.png"><link rel="stylesheet" href="/assets/css/admin.css?v=11"></head>
+    <title><?= e($title) ?> · Admin · <?= e(s('brand_name')) ?></title><link rel="icon" href="/assets/img/favicon.png"><link rel="stylesheet" href="/assets/css/admin.css?v=12"></head>
     <body class="<?= $nav ? 'has-nav' : 'bare' ?>">
     <?php if ($nav): ?>
     <aside class="side"><a class="brand" href="/admin"><img src="<?= e(image('logo_header', '/assets/img/logo-header-gold.png')) ?>" alt="<?= e(s('brand_name')) ?>"><span>Website admin</span></a>

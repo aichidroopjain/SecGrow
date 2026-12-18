@@ -150,3 +150,8 @@ body.bare{background:var(--teal) var(--dots) 0 0/22px 22px;color:#F3ECD6}
 .days-in{display:flex;align-items:center;gap:8px;margin-top:4px;font-weight:500}
 .days-in input{width:110px;margin:0;min-height:40px}
 .slot-all .hint{flex-basis:100%;margin:0}
+
+div.stat{cursor:default}
+details.panel summary{cursor:pointer;font-weight:600;color:var(--teal);min-height:32px}
+details.panel table.list{margin:12px 0 0}
+.hint+details.panel{margin-top:14px}

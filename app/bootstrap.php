@@ -6,7 +6,7 @@ define('DATA_DIR', ROOT . '/data');
 define('SOP_PAGE_BODY', '<p>{distributor_disclosure} The steps on this page are part of our distribution service. They are not a separate, paid advisory or planning service.</p>
 <p>Each section below sets out why the step exists, who is responsible, the steps we follow, our timelines, the records we keep and what we do not do. Questions about this procedure: <a href="mailto:{email}">{email}</a> · {phone}. Complaints: see <a href="/grievance-redressal">Grievance Redressal</a>.</p>');
 define('ON_VERCEL', getenv('VERCEL') !== false && getenv('VERCEL') !== '');
-define('SCHEMA_VERSION', '9');
+define('SCHEMA_VERSION', '10');
 
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
@@ -101,6 +101,10 @@ function migrate(PDO $pdo): void
     // version 4: sign-in sessions and uploaded files are kept in the database, so the site runs on hosts without a writable disk (Vercel)
     $pdo->exec('CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, data TEXT, at INTEGER)');
     $pdo->exec('CREATE TABLE IF NOT EXISTS files (path TEXT PRIMARY KEY, mime TEXT, data TEXT, size INTEGER, created TEXT)');
+    // version 10: visitor count (one row a day, no personal data) and the admin sign-in record
+    $pdo->exec('CREATE TABLE IF NOT EXISTS visits (day TEXT PRIMARY KEY, n INTEGER DEFAULT 0)');
+    $pdo->exec('CREATE TABLE IF NOT EXISTS visit_seen (k TEXT PRIMARY KEY, day TEXT)');
+    $pdo->exec(ddl('CREATE TABLE IF NOT EXISTS admin_logins (id INTEGER PRIMARY KEY, at TEXT, email TEXT, name TEXT, result TEXT, ip TEXT, agent TEXT)'));
     // version 9: social media updates shown on SECGROWnomics
     $pdo->exec(ddl("CREATE TABLE IF NOT EXISTS social_posts (id INTEGER PRIMARY KEY, platform TEXT, title TEXT, caption TEXT, url TEXT, image TEXT, posted TEXT, visible INTEGER DEFAULT 1, sort INTEGER DEFAULT 0)"));
     // version 8: an icon for each Time and Value tool. Empty means the icon that goes with the tool.
@@ -122,7 +126,7 @@ function migrate(PDO $pdo): void
     }
     // version 5: on Postgres, switch on row level security with no policies, so that Supabase's public Data API cannot read or change any table.
     // The website connects as the table owner, which is not affected.
-    if (is_pg()) foreach (['kv', 'admins', 'login_attempts', 'products', 'articles', 'tools', 'people', 'faqs', 'resources', 'pages', 'enquiries', 'images', 'amcs', 'slot_blocks', 'sessions', 'files', 'sops', 'social_posts'] as $t)
+    if (is_pg()) foreach (['kv', 'admins', 'login_attempts', 'products', 'articles', 'tools', 'people', 'faqs', 'resources', 'pages', 'enquiries', 'images', 'amcs', 'slot_blocks', 'sessions', 'files', 'sops', 'social_posts', 'visits', 'visit_seen', 'admin_logins'] as $t)
         $pdo->exec("ALTER TABLE $t ENABLE ROW LEVEL SECURITY");
     $pdo->prepare('INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v')->execute(['schema', SCHEMA_VERSION]);
 }
@@ -280,6 +284,7 @@ function image(string $slot, string $default): string
 }
 
 require_once __DIR__ . '/icons.php';
+require_once __DIR__ . '/visits.php';
 require_once __DIR__ . '/booking.php';
 require_once __DIR__ . '/isd.php';
 require_once __DIR__ . '/mail.php';

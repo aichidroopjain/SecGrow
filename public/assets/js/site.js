@@ -225,3 +225,15 @@
     t.classList.add('stack');
   });
 })();
+
+/* Visitor count: tell the server once per browser session, then show the fresh number. No cookie is used. */
+(function () {
+  if (!document.getElementById('visit-ping') || !window.fetch) return;
+  var seen = false;
+  try { seen = sessionStorage.getItem('sgw-visit') === '1'; } catch (e) {}
+  fetch('/hit', { method: seen ? 'GET' : 'POST', credentials: 'omit' }).then(function (r) { return r.json(); }).then(function (d) {
+    try { sessionStorage.setItem('sgw-visit', '1'); } catch (e) {}
+    var el = document.getElementById('visitor-count');
+    if (el && d && d.total) el.textContent = d.total;
+  }).catch(function () {});
+})();

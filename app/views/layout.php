@@ -41,7 +41,7 @@ function page(string $view, array $vars = []): void
 <meta property="og:image" content="<?= e(str_starts_with($og, 'http') ? $og : $site . $og) ?>">
 <link rel="icon" type="image/png" href="<?= e(image('favicon', '/assets/img/favicon.png')) ?>">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/css/site.css?v=17">
+<link rel="stylesheet" href="/assets/css/site.css?v=18">
 <meta name="theme-color" content="<?= e(s('color_teal')) ?>">
 <style>:root{--teal:<?= e(s('color_teal')) ?>;--gold:<?= e(s('color_gold')) ?>;--btn-gold:<?= e(s('color_button')) ?>;--terra:<?= e(s('color_terra')) ?>;--ivory:<?= e(s('color_ivory')) ?>;--ink:<?= e(s('color_ink')) ?>}</style>
 </head>
@@ -115,9 +115,11 @@ function page(string $view, array $vars = []): void
         <?php if (trim(s('credit_text')) !== ''): $cu = s('credit_url'); ?><p class="f-credit"><?php if (str_starts_with($cu, 'https://')): ?><a href="<?= e($cu) ?>" target="_blank" rel="noopener"><?= e(s('credit_text')) ?></a><?php else: ?><?= e(s('credit_text')) ?><?php endif ?></p><?php endif ?>
       </div>
     </div>
+    <?php if (s('visitor_count') === '1' && s('visitor_show') === '1'): ?><p class="f-visitors"><?= e(s('visitor_label')) ?>: <strong id="visitor-count"><?= fmt_in(visit_total()) ?></strong></p><?php endif ?>
   </div>
 </footer>
-<script src="/assets/js/site.js?v=7"></script>
+<?php if (s('visitor_count') === '1'): ?><span id="visit-ping" hidden></span><?php endif ?>
+<script src="/assets/js/site.js?v=8"></script>
 <script src="/assets/js/calc-pdf.js?v=7"></script>
 <script src="/assets/js/slots.js?v=9"></script>
 </body>
