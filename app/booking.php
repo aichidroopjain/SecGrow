@@ -27,7 +27,7 @@ function slot_label(string $time): string
  */
 function slot_grid(?int $days = null): array
 {
-    $days = $days ?? max(1, min(120, (int)s('book_days_ahead') ?: 30));
+    $days = $days ?? max(1, min(366, (int)s('book_days_ahead') ?: 30));
     $work = array_map('strtolower', array_map('trim', explode(',', s('book_days'))));
     $closed = array_map('trim', explode(',', s('book_closed_times')));
     $cap = max(1, (int)s('book_capacity') ?: 1);

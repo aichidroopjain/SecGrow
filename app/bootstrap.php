@@ -6,7 +6,7 @@ define('DATA_DIR', ROOT . '/data');
 define('SOP_PAGE_BODY', '<p>{distributor_disclosure} The steps on this page are part of our distribution service. They are not a separate, paid advisory or planning service.</p>
 <p>Each section below sets out why the step exists, who is responsible, the steps we follow, our timelines, the records we keep and what we do not do. Questions about this procedure: <a href="mailto:{email}">{email}</a> · {phone}. Complaints: see <a href="/grievance-redressal">Grievance Redressal</a>.</p>');
 define('ON_VERCEL', getenv('VERCEL') !== false && getenv('VERCEL') !== '');
-define('SCHEMA_VERSION', '8');
+define('SCHEMA_VERSION', '9');
 
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
@@ -101,6 +101,8 @@ function migrate(PDO $pdo): void
     // version 4: sign-in sessions and uploaded files are kept in the database, so the site runs on hosts without a writable disk (Vercel)
     $pdo->exec('CREATE TABLE IF NOT EXISTS sessions (id TEXT PRIMARY KEY, data TEXT, at INTEGER)');
     $pdo->exec('CREATE TABLE IF NOT EXISTS files (path TEXT PRIMARY KEY, mime TEXT, data TEXT, size INTEGER, created TEXT)');
+    // version 9: social media updates shown on SECGROWnomics
+    $pdo->exec(ddl("CREATE TABLE IF NOT EXISTS social_posts (id INTEGER PRIMARY KEY, platform TEXT, title TEXT, caption TEXT, url TEXT, image TEXT, posted TEXT, visible INTEGER DEFAULT 1, sort INTEGER DEFAULT 0)"));
     // version 8: an icon for each Time and Value tool. Empty means the icon that goes with the tool.
     if (is_pg()) $pdo->exec("ALTER TABLE tools ADD COLUMN IF NOT EXISTS icon TEXT DEFAULT ''");
     else { try { $pdo->exec("ALTER TABLE tools ADD COLUMN icon TEXT DEFAULT ''"); } catch (PDOException $e) { /* already there */ } }
@@ -120,7 +122,7 @@ function migrate(PDO $pdo): void
     }
     // version 5: on Postgres, switch on row level security with no policies, so that Supabase's public Data API cannot read or change any table.
     // The website connects as the table owner, which is not affected.
-    if (is_pg()) foreach (['kv', 'admins', 'login_attempts', 'products', 'articles', 'tools', 'people', 'faqs', 'resources', 'pages', 'enquiries', 'images', 'amcs', 'slot_blocks', 'sessions', 'files', 'sops'] as $t)
+    if (is_pg()) foreach (['kv', 'admins', 'login_attempts', 'products', 'articles', 'tools', 'people', 'faqs', 'resources', 'pages', 'enquiries', 'images', 'amcs', 'slot_blocks', 'sessions', 'files', 'sops', 'social_posts'] as $t)
         $pdo->exec("ALTER TABLE $t ENABLE ROW LEVEL SECURITY");
     $pdo->prepare('INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v')->execute(['schema', SCHEMA_VERSION]);
 }
@@ -308,9 +310,10 @@ function socials(): array
     return $out;
 }
 /** Social media links as round icon buttons (plain links, no platform scripts) */
-function social_icons(string $cls = ''): string
+/** Brand marks for social platforms, drawn on a 24 px grid */
+function social_svg(): array
 {
-    $svg = [
+    return [
         'LinkedIn' => '<path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.05c.53-1 1.83-1.9 3.75-1.9 4 0 4.4 2.6 4.4 6V21h-4v-5.1c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4z"/>',
         'Instagram' => '<rect x="3.5" y="3.5" width="17" height="17" rx="4.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="7" r="1.3"/>',
         'YouTube' => '<path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5a2.7 2.7 0 0 0-1.9 1.9C2 8.9 2 12 2 12s0 3.1.4 4.8a2.7 2.7 0 0 0 1.9 1.9c1.700.5 7.700.5 7.700.5s6 0 7.700-.5a2.700 2.700 0 0 0 1.900-1.900c.4-1.700.4-4.800.4-4.800s0-3.100-.4-4.800zM10 15.200V8.800l5.200 3.200z"/>',
@@ -319,6 +322,10 @@ function social_icons(string $cls = ''): string
         'WhatsApp' => '<path d="M3.200 20.800l1.500-4.500A8.600 8.600 0 1 1 8 19.400z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9.300 7.900c-.4 0-.8.400-.8 1.100 0 2.700 3.400 6 6.100 6 .700 0 1.100-.4 1.100-.8v-1.100l-1.900-.7-.8.9c-1.100-.5-2.300-1.700-2.800-2.800l.9-.8-.7-1.800z"/>',
         'Telegram' => '<path d="M21.500 3.600L2.600 10.900c-.6.2-.6 1 0 1.200l4.600 1.500 1.800 5.500c.2.500.8.600 1.200.2l2.500-2.500 4.500 3.300c.5.300 1.100.1 1.200-.5l3.100-15c.1-.7-.5-1.200-1-1zM9.600 14.300l7.200-6-5.600 6.900-.3 2.800z"/>',
     ];
+}
+function social_icons(string $cls = ''): string
+{
+    $svg = social_svg();
     $h = '';
     foreach (socials() as $label => $url)
         $h .= '<a class="soc" href="' . e($url) . '" target="_blank" rel="noopener" aria-label="SECGROW on ' . e($label) . '" title="' . e($label) . '"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">' . $svg[$label] . '</svg></a>';

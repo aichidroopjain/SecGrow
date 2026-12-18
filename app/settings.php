@@ -64,7 +64,7 @@ return [
     'book_end' => ['Last slot ends at (24-hour time, e.g. 18:00)', 'text', '18:00'],
     'book_slot_minutes' => ['Length of each slot (minutes)', 'number', '60'],
     'book_closed_times' => ['Slots closed every day, e.g. lunch (start times, separated by commas)', 'text', '13:00'],
-    'book_days_ahead' => ['Show slots for how many days ahead', 'number', '30'],
+    'book_days_ahead' => ['Show slots for the next how many days (1 to 366; enter 365 for a whole year)', 'number', '30'],
     'book_notice_hours' => ['Earliest slot a visitor can pick: hours from now', 'number', '3'],
     'book_capacity' => ['Enquiries allowed per slot (then it shows as booked)', 'number', '1'],
   ]],

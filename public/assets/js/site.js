@@ -211,3 +211,17 @@
   run();
   });
 })();
+
+/* Wide tables in policy text: on phones each row is shown as a small card with the column name above each value, so nothing scrolls sideways. */
+(function () {
+  var tables = document.querySelectorAll('.prose table');
+  Array.prototype.forEach.call(tables, function (t) {
+    var head = t.rows[0];
+    if (!head || head.cells.length < 3) return;
+    var labels = Array.prototype.map.call(head.cells, function (c) { return c.tagName === 'TH' ? c.textContent.trim() : null; });
+    if (labels.indexOf(null) !== -1) return;
+    head.classList.add('stack-head');
+    for (var i = 1; i < t.rows.length; i++) Array.prototype.forEach.call(t.rows[i].cells, function (c, j) { if (labels[j]) c.setAttribute('data-label', labels[j]); });
+    t.classList.add('stack');
+  });
+})();

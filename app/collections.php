@@ -38,6 +38,19 @@ return [
       'reviewed' => ['Reviewed date', 'date'],
       'status' => ['Status', 'select', ['draft' => 'Draft (hidden)', 'published' => 'Published']],
     ]],
+  'social_posts' => [
+    'label' => 'Social media updates', 'singular' => 'social media update', 'order' => "posted DESC, sort ASC, id DESC", 'list' => ['platform', 'title', 'posted', 'visible'],
+    'help' => 'Shown on the SECGROWnomics page under "Social media updates", newest first. Add one entry for each YouTube video or Facebook, Instagram, LinkedIn or X post. Paste the full address of the post (it must start with https://). A picture is optional; without one the platform icon is shown. Every post is an advertisement under the AMFI Code of Conduct, so link only to posts that already carry the ARN and the required risk lines.',
+    'fields' => [
+      'platform' => ['Platform', 'select', ['YouTube' => 'YouTube video', 'LinkedIn' => 'LinkedIn post', 'Instagram' => 'Instagram post', 'Facebook' => 'Facebook post', 'X' => 'X post']],
+      'title' => ['Heading', 'text'],
+      'caption' => ['Short description (optional)', 'textarea'],
+      'url' => ['Address of the video or post (https://...)', 'url'],
+      'image' => ['Picture or video thumbnail (optional)', 'image'],
+      'posted' => ['Date posted', 'date'],
+      'visible' => ['Show on the site', 'checkbox'],
+      'sort' => ['Order within the same date', 'number'],
+    ]],
   'tools' => [
     'label' => 'Calculators (Time and Value tools)', 'singular' => 'tool', 'order' => 'sort ASC, id ASC', 'list' => ['name', 'default_rate', 'max_rate', 'enabled'], 'no_add' => true, 'no_delete' => true,
     'help' => 'Default and maximum assumed rates are set here after compliance review. Visitors cannot enter a rate above the maximum. Turn off any tool that is not approved.',

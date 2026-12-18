@@ -183,7 +183,7 @@ if ($route === '/settings' || $route === '/content') {
     exit;
 }
 
-if (preg_match('#^/c/([a-z]+)(/edit|/delete)?$#', $route, $m) && isset($cols[$m[1]])) {
+if (preg_match('#^/c/([a-z_]+)(/edit|/delete)?$#', $route, $m) && isset($cols[$m[1]])) {
     $name = $m[1];
     $def = $cols[$name];
     $action = $m[2] ?? '';
@@ -330,33 +330,55 @@ if ($route === '/slots') {
         }
         $do = (string)($_POST['do'] ?? '');
         if (($do === 'block_time' || $do === 'open_time') && preg_match('/^\d{2}:\d{2}$/', $time)) {
-            foreach (slot_grid() as $d => $slots) {
-                $st = $slots[$time]['status'] ?? '';
-                if ($do === 'block_time' && $st === 'open') db()->prepare('INSERT INTO slot_blocks (day, time) VALUES (?, ?)')->execute([$d, $time]);
-                if ($do === 'open_time') db()->prepare('DELETE FROM slot_blocks WHERE day = ? AND time = ?')->execute([$d, $time]);
+            $grid = slot_grid();
+            if ($do === 'open_time') db()->prepare('DELETE FROM slot_blocks WHERE time = ? AND day >= ?')->execute([$time, date('Y-m-d')]);
+            else {
+                $days = array_keys(array_filter($grid, fn($slots) => ($slots[$time]['status'] ?? '') === 'open'));
+                foreach (array_chunk($days, 100) as $part) {
+                    $args = [];
+                    foreach ($part as $d) { $args[] = $d; $args[] = $time; }
+                    db()->prepare('INSERT INTO slot_blocks (day, time) VALUES ' . implode(',', array_fill(0, count($part), '(?, ?)')))->execute($args);
+                }
             }
-            flash(($do === 'block_time' ? 'Blocked ' : 'Opened ') . date('g:i A', strtotime("2000-01-01 $time")) . ' on all days shown below.');
+            flash(($do === 'block_time' ? 'Blocked ' : 'Opened ') . date('g:i A', strtotime("2000-01-01 $time")) . ' on all ' . count($grid) . ' days.');
+            redirect('/admin/slots');
+        }
+        if ($do === 'days') {
+            $n = max(1, min(366, (int)($_POST['days_ahead'] ?? 30)));
+            kv_set('set:book_days_ahead', (string)$n);
+            flash("Visitors can now pick a slot in the next $n days.");
             redirect('/admin/slots');
         }
         db()->prepare('DELETE FROM slot_blocks WHERE day < ?')->execute([date('Y-m-d', strtotime('-7 day'))]);
-        redirect('/admin/slots#d' . $day);
+        redirect('/admin/slots?m=' . substr($day, 0, 7) . '#d' . $day);
     }
     $grid = slot_grid();
+    $days_ahead = count($grid);
+    $months = array_values(array_unique(array_map(fn($d) => substr($d, 0, 7), array_keys($grid))));
+    $month = in_array($_GET['m'] ?? '', $months, true) ? $_GET['m'] : $months[0];
+    $grid = array_filter($grid, fn($d) => str_starts_with($d, $month), ARRAY_FILTER_USE_KEY);
     $day_blocks = array_column(rows('SELECT day FROM slot_blocks WHERE time IS NULL'), 'day');
-    admin_page('Call slots', function () use ($grid, $day_blocks) { ?>
+    admin_page('Call slots', function () use ($grid, $day_blocks, $days_ahead, $months, $month) { ?>
         <p class="help">Each box is one slot of <?= (int)(s('book_slot_minutes') ?: 60) ?> minutes (India time). Every open slot has a <strong>Block</strong> button, and every slot you blocked has an <strong>Open again</strong> button. <strong>Booked</strong> slots are taken by an enquiry and free up if you mark that enquiry "cancelled". Working days, hours, slot length and the daily closed time are set under <a href="/admin/settings?g=booking">Company and settings › Call slots</a>.</p>
         <p class="legend"><span class="sl open">Open</span> <span class="sl blocked">Blocked by you</span> <span class="sl booked">Booked</span> <span class="sl past">Closed / past</span></p>
         <?php if (s('book_enabled') !== '1'): ?><p class="err">The day and time question is switched off, so visitors do not see these slots.</p><?php endif ?>
         <form method="post" class="panel slot-all"><?= csrf_field() ?>
-          <label>Block or open one time on all days shown below
+          <label>Block or open one time on all <?= $days_ahead ?> days
             <select name="time"><?php foreach (slot_times() as $t): ?><option value="<?= e($t) ?>"><?= e(slot_label($t)) ?></option><?php endforeach ?></select></label>
           <button class="btn" name="do" value="block_time">Block this time on all days</button>
           <button class="btn ghost" name="do" value="open_time">Open it again</button>
         </form>
+        <form method="post" class="panel slot-all"><?= csrf_field() ?>
+          <label for="days_ahead">Show slots to visitors for the next
+            <span class="days-in"><input type="number" id="days_ahead" name="days_ahead" min="1" max="366" value="<?= $days_ahead ?>" required> days</span></label>
+          <button class="btn" name="do" value="days">Save</button>
+          <p class="hint">Enter any number from 1 to 366. For a whole year, enter 365.</p>
+        </form>
+        <?php if (count($months) > 1): ?><nav class="tabs" aria-label="Month"><?php foreach ($months as $m): ?><a href="/admin/slots?m=<?= $m ?>"<?= $m === $month ? ' class="on" aria-current="true"' : '' ?>><?= date('M Y', strtotime($m . '-01')) ?></a><?php endforeach ?></nav><?php endif ?>
         <div class="slot-days">
         <?php foreach ($grid as $d => $slots): $ts = strtotime($d); $closed = !array_filter($slots, fn($x) => $x['status'] !== 'closed'); $whole = in_array($d, $day_blocks, true); ?>
           <div class="slot-day" id="d<?= $d ?>">
-            <div class="slot-day-head"><strong><?= date('D, j M', $ts) ?></strong>
+            <div class="slot-day-head"><strong><?= date('D, j M Y', $ts) ?></strong>
               <?php if ($whole): ?><form method="post"><?= csrf_field() ?><input type="hidden" name="day" value="<?= $d ?>"><button class="linkbtn" name="do" value="open_day">Open this day</button></form>
               <?php elseif (!$closed): ?><form method="post"><?= csrf_field() ?><input type="hidden" name="day" value="<?= $d ?>"><button class="linkbtn" name="do" value="block_day">Block whole day</button></form><?php endif ?>
             </div>
@@ -483,7 +505,7 @@ if ($route === '/users') {
 if ($route === '/backup') {
     // One JSON file with every table except sign-in sessions. Uploaded files are included.
     $out = ['made' => date('c'), 'schema' => SCHEMA_VERSION, 'tables' => []];
-    foreach (['kv', 'admins', 'products', 'articles', 'tools', 'people', 'faqs', 'resources', 'pages', 'enquiries', 'images', 'amcs', 'slot_blocks', 'sops', 'files'] as $t) $out['tables'][$t] = rows("SELECT * FROM $t");
+    foreach (['kv', 'admins', 'products', 'articles', 'tools', 'people', 'faqs', 'resources', 'pages', 'enquiries', 'images', 'amcs', 'slot_blocks', 'sops', 'social_posts', 'files'] as $t) $out['tables'][$t] = rows("SELECT * FROM $t");
     header('Content-Type: application/json');
     header('Content-Disposition: attachment; filename="secgrow-wealth-backup-' . date('Y-m-d') . '.json"');
     echo json_encode($out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
@@ -620,7 +642,7 @@ function admin_page(string $title, callable $body, bool $nav = true): void
     $items['/admin/slots'] = 'Call slots';
     $items += ['/admin/enquiries' => 'Enquiries', '/admin/users' => 'Administrators', '/admin/backup' => 'Download backup'];
     ?><!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
-    <title><?= e($title) ?> · Admin · <?= e(s('brand_name')) ?></title><link rel="icon" href="/assets/img/favicon.png"><link rel="stylesheet" href="/assets/css/admin.css?v=10"></head>
+    <title><?= e($title) ?> · Admin · <?= e(s('brand_name')) ?></title><link rel="icon" href="/assets/img/favicon.png"><link rel="stylesheet" href="/assets/css/admin.css?v=11"></head>
     <body class="<?= $nav ? 'has-nav' : 'bare' ?>">
     <?php if ($nav): ?>
     <aside class="side"><a class="brand" href="/admin"><img src="<?= e(image('logo_header', '/assets/img/logo-header-gold.png')) ?>" alt="<?= e(s('brand_name')) ?>"><span>Website admin</span></a>
