@@ -41,7 +41,7 @@ function page(string $view, array $vars = []): void
 <meta property="og:image" content="<?= e(str_starts_with($og, 'http') ? $og : $site . $og) ?>">
 <link rel="icon" type="image/png" href="<?= e(image('favicon', '/assets/img/favicon.png')) ?>">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
-<link rel="stylesheet" href="/assets/css/site.css?v=21">
+<link rel="stylesheet" href="/assets/css/site.css?v=22">
 <meta name="theme-color" content="<?= e(s('color_teal')) ?>">
 <style>:root{--teal:<?= e(s('color_teal')) ?>;--gold:<?= e(s('color_gold')) ?>;--btn-gold:<?= e(s('color_button')) ?>;--terra:<?= e(s('color_terra')) ?>;--ivory:<?= e(s('color_ivory')) ?>;--ink:<?= e(s('color_ink')) ?>}</style>
 </head>
@@ -69,47 +69,54 @@ function page(string $view, array $vars = []): void
 <?= $body ?>
 </main>
 <a class="float-connect" href="/connect"><?= e(c('nav.float')) ?></a>
-<footer class="site-footer">
+<?php $ic = fn(string $d) => '<svg class="ft-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $d . '</svg>'; ?>
+<footer class="site-footer ft">
   <div class="wrap">
-    <div class="f-top">
-      <div class="f-brand">
-        <img src="<?= e(image('logo_footer', '/assets/img/logo-symbol-gold.png')) ?>" alt="" class="f-mark" width="56" height="54">
-        <p class="f-tag"><?= e(s('brand_tagline')) ?></p>
-        <p class="f-co"><strong><?= e(s('company_name')) ?></strong><br>
-        Registered Office: <?= e(s('address')) ?><br>
-        CIN: <?= e(s('cin')) ?> &nbsp;|&nbsp; GSTIN: <?= e(s('gstin')) ?><br>
-        Email: <a href="mailto:<?= e(s('email')) ?>"><?= e(s('email')) ?></a> &nbsp;|&nbsp; Mobile: <a href="tel:<?= e(preg_replace('/[^0-9+]/', '', s('phone'))) ?>"><?= e(s('phone')) ?></a><br>
-        Website: <a href="<?= e(s('website_main')) ?>" target="_blank" rel="noopener"><?= e(preg_replace('#^https?://#', '', s('website_main'))) ?></a></p>
-        <?php if ($icons = social_icons()): ?><p class="f-follow">Follow SECGROW®</p><?= $icons ?><?php endif ?>
-      </div>
-      <div class="f-cols">
-        <div><h3>Explore</h3><ul>
-          <li><a href="/approach"><?= e(c('nav.approach')) ?></a></li><li><a href="/offerings"><?= e(c('nav.offerings')) ?></a></li><li><a href="/about"><?= e(c('nav.about')) ?></a></li>
-          <?php foreach ($fp('explore') as $p): ?><li><a href="/<?= e($p['slug']) ?>"><?= e($p['title']) ?></a></li><?php endforeach ?>
-          <li><a href="/sitemap">Sitemap</a></li>
-        </ul></div>
-        <div><h3>Learn</h3><ul>
-          <li><a href="/secgrownomics">SECGROWnomics</a></li><li><a href="/secgrownomics/tools">Time and Value tools</a></li><li><a href="/investor-resources">Investor Resources</a></li><li><a href="/faqs">FAQs</a></li>
-          <?php foreach ($fp('learn') as $p): ?><li><a href="/<?= e($p['slug']) ?>"><?= e($p['title']) ?></a></li><?php endforeach ?>
-        </ul></div>
-        <div><h3>Help and legal</h3><ul>
-          <li><a href="/connect"><?= e(c('nav.connect')) ?></a></li>
-          <?php foreach ($fp('legal') as $p): ?><li><a href="/<?= e($p['slug']) ?>"><?= e($p['title']) ?></a></li><?php endforeach ?>
-        </ul></div>
-      </div>
+    <div class="ft-brand">
+      <a class="ft-logo" href="/" aria-label="<?= e(s('brand_name')) ?>: home"><img src="<?= e(image('logo_header', '/assets/img/logo-header-gold.png')) ?>" alt="<?= e(s('brand_name')) ?>" width="220" height="40"></a>
+      <p class="ft-tag"><?= e(s('brand_tagline')) ?></p>
+      <?php if ($icons = social_icons()): ?><div class="ft-social"><span class="ft-follow">Follow SECGROW®</span><?= $icons ?></div><?php endif ?>
     </div>
-    <div class="f-reg">
+    <div class="ft-main">
+      <div class="ft-contact">
+        <h3>Contact</h3>
+        <p class="ft-co"><?= e(s('company_name')) ?></p>
+        <ul class="ft-list">
+          <li><?= $ic('<path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>') ?><span><span class="ft-k">Registered Office</span><?= e(s('address')) ?></span></li>
+          <li><?= $ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>') ?><span><span class="ft-k">Email</span><a href="mailto:<?= e(s('email')) ?>"><?= e(s('email')) ?></a></span></li>
+          <li><?= $ic('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>') ?><span><span class="ft-k">Mobile</span><a href="tel:<?= e(preg_replace('/[^0-9+]/', '', s('phone'))) ?>"><?= e(s('phone')) ?></a></span></li>
+          <li><?= $ic('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/>') ?><span><span class="ft-k">Website</span><a href="<?= e(s('website_main')) ?>" target="_blank" rel="noopener"><?= e(preg_replace('#^https?://#', '', s('website_main'))) ?></a></span></li>
+        </ul>
+      </div>
+      <nav class="ft-col" aria-label="Explore"><h3>Explore</h3><ul>
+        <li><a href="/approach"><?= e(c('nav.approach')) ?></a></li><li><a href="/offerings"><?= e(c('nav.offerings')) ?></a></li><li><a href="/about"><?= e(c('nav.about')) ?></a></li>
+        <?php foreach ($fp('explore') as $p): ?><li><a href="/<?= e($p['slug']) ?>"><?= e($p['title']) ?></a></li><?php endforeach ?>
+        <li><a href="/sitemap">Sitemap</a></li>
+      </ul></nav>
+      <nav class="ft-col" aria-label="Learn"><h3>Learn</h3><ul>
+        <li><a href="/secgrownomics">SECGROWnomics</a></li><li><a href="/secgrownomics/tools">Time and Value tools</a></li><li><a href="/investor-resources">Investor Resources</a></li><li><a href="/faqs">FAQs</a></li>
+        <?php foreach ($fp('learn') as $p): ?><li><a href="/<?= e($p['slug']) ?>"><?= e($p['title']) ?></a></li><?php endforeach ?>
+      </ul></nav>
+      <nav class="ft-col" aria-label="Help and legal"><h3>Help and legal</h3><ul>
+        <li><a href="/connect"><?= e(c('nav.connect')) ?></a></li>
+        <?php foreach ($fp('legal') as $p): ?><li><a href="/<?= e($p['slug']) ?>"><?= e($p['title']) ?></a></li><?php endforeach ?>
+      </ul></nav>
+    </div>
+    <div class="ft-reg">
       <div>
         <h3>Regulatory information</h3>
-        <?php foreach (['reg_line_1', 'reg_line_2', 'reg_line_3'] as $r): if (s($r) !== ''): ?><p><strong><?= e(s($r)) ?></strong></p><?php endif; endforeach ?>
+        <ul class="ft-regs"><?php foreach (['reg_line_1', 'reg_line_2', 'reg_line_3'] as $r): if (s($r) !== ''): ?><li><?= e(s($r)) ?></li><?php endif; endforeach ?></ul>
         <p><?= e(s('distributor_disclosure')) ?></p>
+        <p class="ft-ids">CIN: <?= e(s('cin')) ?><span aria-hidden="true"> &nbsp;|&nbsp; </span><span class="ft-brk"></span>GSTIN: <?= e(s('gstin')) ?></p>
       </div>
       <div>
         <h3>Risk disclosures</h3>
         <?php foreach (lines(s('risk_lines')) as $l): ?><p><?= e($l) ?></p><?php endforeach ?>
       </div>
     </div>
-    <div class="f-bottom">
+  </div>
+  <div class="ft-bar">
+    <div class="wrap ft-bar-in">
       <div class="f-copy">
         <p><?= tokens(e(s('copyright'))) ?></p>
         <?php if (s('visitor_count') === '1' && s('visitor_show') === '1'): ?><p class="f-visitors"><?= e(s('visitor_label')) ?>: <strong id="visitor-count"><?= fmt_in(visit_total()) ?></strong></p><?php endif ?>
